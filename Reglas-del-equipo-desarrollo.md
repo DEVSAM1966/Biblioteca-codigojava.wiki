@@ -16,3 +16,22 @@ git pull origin develop
 git checkout -b add-user-authentication
 ```
 
+## Trabajar en tu funcionalidad
+
+Haz commits regularmente con mensajes claros. Mantén los commits pequeños y centrados en una única tarea.
+
+```bash
+git add .
+git commit -m "Añadir autenticación JWT para usuarios"
+```
+
+## Fusionar en develop
+
+Una vez que la funcionalidad esté completa y probada localmente, abre un pull request (PR) para fusionar tu rama de funcionalidad en develop. Después de la revisión de código y la aprobación, fusiona la rama.
+
+
+## Fusionar en main
+
+Periódicamente, después de que varias funcionalidades se hayan integrado y probado en develop, fusiona develop en main. Esto mantiene main estable y listo para producción.
+Nomenclatura de archivos
+
