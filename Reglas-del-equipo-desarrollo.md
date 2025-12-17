@@ -50,5 +50,8 @@ Un archivo que contiene una función de utilidad para validar correos electróni
 validate-email.utility.ts
 ```
 
+## Uso de Issue
+
+Se creará Issues para las tareas pendientes de realizar por el equipo.  La persona del equipo que coja una issue deberá asignarsela y una vez que se complete, deberá ser cerrada.
 
 
