@@ -33,7 +33,8 @@ Una vez que la funcionalidad esté completa y probada localmente, abre un pull r
 ## Fusionar en main
 
 Periódicamente, después de que varias funcionalidades se hayan integrado y probado en develop, fusiona develop en main. Esto mantiene main estable y listo para producción.
-Nomenclatura de archivos
+
+## Nomenclatura de archivos
 
 - Usamos kebab-case para los nombres de archivo: palabra-palabra-palabra.
 
@@ -41,7 +42,7 @@ Nomenclatura de archivos
     
 - Antes de la extensión del archivo, indicamos qué tipo de archivo es (normalmente según la carpeta a la que pertenece).
 
-### Ejemplo
+## Ejemplo
 
 Un archivo que contiene una función de utilidad para validar correos electrónicos se llamaría:
 
