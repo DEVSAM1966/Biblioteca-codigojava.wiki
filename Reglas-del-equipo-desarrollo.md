@@ -38,14 +38,16 @@ Periódicamente, después de que varias funcionalidades se hayan integrado y pro
 
 - Usamos PascalCase (o UpperCamelCase) para los nombres de las clases java: PalabraPalabraPalabra.
 
-- La primera letra mayúscula, el resto en minuscula (aplicar esta norma a cada palabra del conjunto del nombre de la clase).
+- La primera letra mayúscula, el resto en minúscula (aplicar esta norma a cada palabra del conjunto del nombre de la clase).
+
+- La norma en Java es:  1º la entidad (en plural), 2º la capa (en singular)
 
 ## Ejemplo
 
-Un archivo que contiene una función de repositorio para la entidad authors:
+Un archivo que contiene una función de repositorio (capa en singular) para la entidad authors (en plural):
 
 ```bash
-AuthorRepository.java
+AuthorsRepository.java
 ```
 
 ## Uso de Issue
