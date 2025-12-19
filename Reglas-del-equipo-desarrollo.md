@@ -56,11 +56,14 @@ AuthorsRepository.java
 
 - Nombre aclaratorio que indica que hace (método), que contiene (variable).
 
+
+Ejemplo de variable y método:
 ```java
 int numeroDeUsuarios;
 void calcularPromedio() {}
 ```
 
+Ejemplo de uso camelCase para los campos de la capa entities:
 ```java
 @Entity
 public class Usuario {
