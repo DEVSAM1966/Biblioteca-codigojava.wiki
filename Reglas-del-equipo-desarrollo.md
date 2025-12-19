@@ -34,7 +34,7 @@ Una vez que la funcionalidad esté completa y probada localmente, abre un pull r
 
 Periódicamente, después de que varias funcionalidades se hayan integrado y probado en develop, fusiona develop en main. Esto mantiene main estable y listo para producción.
 
-## Nomenclatura de archivos
+## Nomenclatura de los nombre de las clases Java
 
 - Usamos PascalCase (o UpperCamelCase) para los nombres de las clases java: PalabraPalabraPalabra.
 
