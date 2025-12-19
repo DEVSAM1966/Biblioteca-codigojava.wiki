@@ -36,18 +36,16 @@ Periódicamente, después de que varias funcionalidades se hayan integrado y pro
 
 ## Nomenclatura de archivos
 
-- Usamos kebab-case para los nombres de archivo: palabra-palabra-palabra.
+- Usamos PascalCase (o UpperCamelCase) para los nombres de las clases java: PalabraPalabraPalabra.
 
-- No se utilizan letras mayúsculas.
-    
-- Antes de la extensión del archivo, indicamos qué tipo de archivo es (normalmente según la carpeta a la que pertenece).
+- La primera letra mayúscula, el resto en minuscula (aplicar esta norma a cada palabra del conjunto del nombre de la clase).
 
 ## Ejemplo
 
-Un archivo que contiene una función de utilidad para validar correos electrónicos se llamaría:
+Un archivo que contiene una función de repositorio para la entidad authors:
 
 ```bash
-validate-email.utility.ts
+AuthorRepository.java
 ```
 
 ## Uso de Issue
