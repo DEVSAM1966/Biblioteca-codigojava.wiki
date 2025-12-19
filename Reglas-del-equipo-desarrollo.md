@@ -34,7 +34,7 @@ Una vez que la funcionalidad esté completa y probada localmente, abre un pull r
 
 Periódicamente, después de que varias funcionalidades se hayan integrado y probado en develop, fusiona develop en main. Esto mantiene main estable y listo para producción.
 
-## Nomenclatura de los nombre de las clases Java
+## Nomenclatura de los nombre de las clases Java, interfaces, enums
 
 - Usamos PascalCase (o UpperCamelCase) para los nombres de las clases java: PalabraPalabraPalabra.
 
@@ -46,12 +46,25 @@ Periódicamente, después de que varias funcionalidades se hayan integrado y pro
 
 Un archivo que contiene una función de repositorio (capa en singular) para la entidad authors (en plural):
 
-```bash
+```java
 AuthorsRepository.java
 ```
 
+## Nomenclatura de las variables y métodos
+
+- Usamos camelCase, primera palabra en minúscula, las siguientes con mayúscula inicial.
+
+- Nombre aclaratorio que indica que hace (método), que contiene (variable).
+
+```java
+int numeroDeUsuarios;
+void calcularPromedio() {}
+
+```
+
+
 ## Uso de Issue
 
-Se creará Issues para las tareas pendientes de realizar por el equipo.  La persona del equipo que coja una issue deberá asignarsela y una vez que se complete, deberá ser cerrada.
+Se creará Issues para las tareas pendientes de realizar por el equipo.  La persona del equipo que coja una issue deberá asignársela y una vez que se complete, deberá ser cerrada.
 
 
