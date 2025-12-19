@@ -50,7 +50,7 @@ Un archivo que contiene una función de repositorio (capa en singular) para la e
 AuthorsRepository.java
 ```
 
-## Nomenclatura de las variables y métodos
+## Nomenclatura de las variables, métodos, campos de las entidades
 
 - Usamos camelCase, primera palabra en minúscula, las siguientes con mayúscula inicial.
 
@@ -59,9 +59,18 @@ AuthorsRepository.java
 ```java
 int numeroDeUsuarios;
 void calcularPromedio() {}
-
 ```
 
+```java
+@Entity
+public class Usuario {
+
+    private Long id;
+    private String nombreCompleto;
+    private LocalDate fechaRegistro;
+    private boolean activo;
+}
+```
 
 ## Uso de Issue
 
