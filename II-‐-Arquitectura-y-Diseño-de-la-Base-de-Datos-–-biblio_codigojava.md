@@ -1857,5 +1857,7 @@ Este documento sirve como:
 
 En conjunto, la documentación garantiza que el sistema pueda mantenerse, ampliarse y auditarse con claridad, precisión y consistencia, preservando la integridad del catálogo bibliográfico y la calidad del servicio ofrecido a los usuarios.
 
+---
 
-🖖 *Larga vida y prosperidad en el desarrollo del proyecto.*
+🖖 *Larga vida y prosperidad en el desarrollo del proyecto.* (Actualizado el 15/05/2026)
+
