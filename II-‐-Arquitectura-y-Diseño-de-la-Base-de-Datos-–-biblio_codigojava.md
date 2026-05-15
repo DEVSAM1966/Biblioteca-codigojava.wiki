@@ -651,6 +651,81 @@ El modelo de datos del sistema **biblio_codigojava** se estructura mediante un c
 
 A continuación se describen las relaciones formales entre entidades, su cardinalidad y su propósito dentro del sistema.
 
+```mermaid
+erDiagram
+    AUTHORS ||--o{ BOOKS : "publica (DELETE RESTRICT / UPDATE CASCADE)"
+    PUBLISHERS ||--o{ BOOKS : "edita (DELETE RESTRICT / UPDATE CASCADE)"
+    CATEGORIES ||--o{ BOOKS : "clasifica (DELETE RESTRICT / UPDATE CASCADE)"
+
+    USERS ||--o{ LOANS : "realiza (DELETE RESTRICT / UPDATE CASCADE)"
+    BOOKS ||--o{ LOANS : "es prestado en (DELETE RESTRICT / UPDATE CASCADE)"
+
+    LOANS ||--|| HISTORIES : "tiene historial (DELETE CASCADE / UPDATE CASCADE)"
+
+    AUTHORS {
+        int author_id
+        varchar name_author
+    }
+
+    PUBLISHERS {
+        int publisher_id
+        varchar name_publisher
+    }
+
+    CATEGORIES {
+        int category_id
+        varchar name_category
+        varchar subtopic_category
+    }
+
+    BOOKS {
+        varchar isbn
+        varchar title
+        int pages
+        varchar summary
+        date edition_date
+        varchar book_cover
+        varchar book_file
+        varchar language
+        int author_id
+        int publisher_id
+        int category_id
+    }
+
+    USERS {
+        int user_id
+        varchar fullname
+        varchar dni
+        varchar address
+        varchar city
+        varchar province
+        varchar postal_code
+        varchar country
+        varchar phone
+        varchar email
+        varchar password
+        date registration_date
+        boolean user_drop
+        int days_disciplinary
+        varchar role
+    }
+
+    LOANS {
+        int loan_id
+        date loan_date
+        date return_date
+        int user_id
+        varchar isbn
+    }
+
+    HISTORIES {
+        int history_id
+        int loan_id
+        date date_feedback
+        varchar feedback
+    }
+```
+
 ---
 
 ## 8.1. Authors → Books (1:N)
@@ -759,81 +834,6 @@ Esta es la única relación con eliminación en cascada, ya que los historiales 
 - Loans (1) → (1) Histories  
 
 Estas relaciones conforman un modelo relacional coherente, normalizado y alineado con los procesos reales del sistema bibliotecario.
-
-```mermaid
-erDiagram
-    AUTHORS ||--o{ BOOKS : "publica (DELETE RESTRICT / UPDATE CASCADE)"
-    PUBLISHERS ||--o{ BOOKS : "edita (DELETE RESTRICT / UPDATE CASCADE)"
-    CATEGORIES ||--o{ BOOKS : "clasifica (DELETE RESTRICT / UPDATE CASCADE)"
-
-    USERS ||--o{ LOANS : "realiza (DELETE RESTRICT / UPDATE CASCADE)"
-    BOOKS ||--o{ LOANS : "es prestado en (DELETE RESTRICT / UPDATE CASCADE)"
-
-    LOANS ||--|| HISTORIES : "tiene historial (DELETE CASCADE / UPDATE CASCADE)"
-
-    AUTHORS {
-        int author_id PK
-        varchar name_author UNIQUE
-    }
-
-    PUBLISHERS {
-        int publisher_id PK
-        varchar name_publisher
-    }
-
-    CATEGORIES {
-        int category_id PK
-        varchar name_category
-        varchar subtopic_category
-    }
-
-    BOOKS {
-        varchar isbn PK
-        varchar title
-        int pages
-        varchar summary
-        date edition_date
-        varchar book_cover
-        varchar book_file
-        varchar language
-        int author_id FK
-        int publisher_id FK
-        int category_id FK
-    }
-
-    USERS {
-        int user_id PK
-        varchar fullname
-        varchar dni UNIQUE
-        varchar address
-        varchar city
-        varchar province
-        varchar postal_code
-        varchar country
-        varchar phone UNIQUE
-        varchar email UNIQUE
-        varchar password
-        date registration_date
-        boolean user_drop
-        int days_disciplinary
-        varchar role
-    }
-
-    LOANS {
-        int loan_id PK
-        date loan_date
-        date return_date
-        int user_id FK
-        varchar isbn FK
-    }
-
-    HISTORIES {
-        int history_id PK
-        int loan_id FK
-        date date_feedback
-        varchar feedback
-    }
-```
 
 
 # 9. Reglas de Integridad Referencial
