@@ -90,19 +90,11 @@ Las decisiones finales del proyecto fueron:
 
 El sistema sigue una arquitectura web moderna, con separación clara entre frontend y backend:
 
-┌──────────────────────────────┐
-│  Cliente SPA (React)         │
-└──────────────┬───────────────┘
-│
-▼
-┌──────────────────────────────┐
-│  API REST (Spring Boot + Java 17) │
-└──────────────┬───────────────┘
-│
-▼
-┌──────────────────────────────┐
-│  Base de Datos (MySQL)       │
-└──────────────────────────────┘
+```mermaid
+flowchart TD
+    A[Cliente SPA (React)] --> B[API REST (Spring Boot + Java 17)]
+    B --> C[Base de Datos (MySQL)]
+``` 
 
 
 ### Características clave
