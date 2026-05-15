@@ -136,3 +136,395 @@ Estas decisiones se tomaron para garantizar:
 - Alineación con estándares empresariales.
 
 
+# 3. Requerimientos de Datos
+
+Los requerimientos de datos definen las entidades principales del sistema, sus atributos y las relaciones necesarias para garantizar la integridad de la información.  
+Estas entidades se basan en el modelo final implementado en Java + Spring Boot con JPA/Hibernate.
+
+A continuación se describen las entidades clave del sistema.
+
+---
+
+## 3.1. Entidad: Libro
+
+Representa un libro digital disponible en la biblioteca virtual.
+
+**Atributos principales**
+- `isbn`: Identificador único internacional.  
+  - Si el libro no posee ISBN, el sistema genera un código interno de 13 dígitos.
+- `titulo`: Título del libro.
+- `autor`: Autor principal.
+- `editor`: Nombre del editor.
+- `fechaEdicion`: Año o fecha de edición.
+- `codigoClasificacion`: Categoría o tema del libro.
+- `resumen`: Breve sinopsis.
+- `portadaUrl`: Ruta o URL de la imagen de portada.
+- `archivoUrl`: Ruta o URL del archivo digital (PDF, EPUB, etc.).
+- `disponible`: Indica si el libro está libre o prestado.
+
+---
+
+## 3.2. Entidad: Categoría
+
+Permite clasificar los libros en temas y subtemas.
+
+**Atributos principales**
+- `id`: Identificador incremental.
+- `tipoTema`: Nombre del tema principal (Novela, Informática, Poesía…).
+- `subtema`: Subcategoría (Lenguajes de programación, Cocina, Jardinería…).
+
+---
+
+## 3.3. Entidad: Usuario
+
+Representa a los usuarios registrados en la biblioteca.
+
+**Atributos principales**
+- `id`: Identificador incremental.
+- `nombre`
+- `apellidos`
+- `dni`: Documento Nacional de Identidad (único).
+- `direccion`
+- `telefono`
+- `email`
+- `password`
+- `baja`: Indicador de baja o suspensión.
+- `diasPenalizacion`: Días de castigo por incumplimiento de devolución.
+- `rol`: Rol del usuario (USER, ADMIN, SUPPORT).
+
+---
+
+## 3.4. Entidad: Préstamo
+
+Registra el préstamo de un libro digital a un usuario.
+
+**Atributos principales**
+- `id`: Identificador incremental.
+- `usuarioId`: Usuario que realiza el préstamo.
+- `libroId`: Libro prestado.
+- `fechaPrestamo`
+- `diasPrestamo`
+- `paginaActual`: Última página leída por el usuario.
+
+---
+
+## 3.5. Entidad: Editor
+
+Información sobre los editores de los libros.
+
+**Atributos principales**
+- `id`: Identificador incremental o código ISBN del editor.
+- `nombre`
+- `domicilio`
+- `provincia`
+- `pais`
+- `codigoPostal`
+- `telefono`
+- `email`
+
+---
+
+## 3.6. Entidad: Histórico
+
+Registra la actividad de lectura del usuario.
+
+**Atributos principales**
+- `id`: Identificador incremental.
+- `usuarioId`
+- `isbn`
+- `fechaPrestamo`
+- `comentario`: Opinión del usuario sobre el libro.
+- `estado`: Estado del préstamo o lectura.
+
+---
+
+## 3.7. Consideraciones adicionales del modelo de datos
+
+- Todas las entidades están mapeadas con **JPA/Hibernate**.
+- Se emplean **DTOs** para salida y **DataHolders** para entrada.
+- Se aplican validaciones con **Jakarta Validation** (`@NotNull`, `@Email`, `@Size`, etc.).
+- Las relaciones entre entidades siguen el modelo final:
+  - Usuario ↔ Préstamo → Relación 1:N
+  - Libro ↔ Préstamo → Relación 1:N
+  - Libro ↔ Categoría → Relación N:1
+- Se garantiza integridad referencial mediante claves foráneas.
+- Se emplean índices en campos críticos (ISBN, email, DNI).
+
+# 4. Requerimientos Funcionales
+
+Los requerimientos funcionales describen las capacidades que el sistema debe ofrecer tanto a usuarios finales como al personal de la biblioteca.  
+Se basan en el comportamiento real del sistema implementado con Java + Spring Boot (backend) y React SPA (frontend).
+
+---
+
+## 4.1. Gestión y Mantenimiento (Backoffice)
+
+Estas funcionalidades están destinadas al personal autorizado (ADMIN o SUPPORT).
+
+### 4.1.1. Gestión de Libros
+- CRUD completo de libros digitales.
+- Subida de material didáctico (PDF, EPUB, imágenes).
+- Actualización de portada y metadatos.
+- Control de disponibilidad del libro.
+- Validación de ISBN o generación automática de código interno.
+- Asociación del libro a una categoría.
+
+### 4.1.2. Gestión de Usuarios
+- Alta, baja y modificación de usuarios.
+- Bloqueo y desbloqueo por sanciones o falsedad de datos.
+- Modificación de datos personales (email, teléfono, dirección).
+- Restablecimiento de contraseña.
+- Asignación de roles (USER, ADMIN, SUPPORT).
+
+### 4.1.3. Gestión de Préstamos
+- Creación de préstamos digitales.
+- Control de disponibilidad (un libro prestado no puede ser prestado a otro usuario).
+- Aplicación automática de penalizaciones por retraso.
+- Devolución automática al finalizar el plazo.
+- Registro de la última página leída.
+
+---
+
+## 4.2. Biblioteca Virtual (Frontend Público y Privado)
+
+### 4.2.1. Página de Inicio (index.html)
+- Mostrar logotipo y menú principal.
+- Acceso a login y registro.
+- Búsqueda de libros por:
+  - Título
+  - Autor
+  - Categoría
+- Mostrar libros destacados.
+
+### 4.2.2. Resultados de Búsqueda
+- Mostrar resultados en tarjetas con:
+  - Título
+  - Autor
+  - Categoría
+  - Portada (miniatura)
+  - Disponibilidad
+- Permitir filtrado y ordenación por:
+  - Título
+  - Autor
+  - Categoría
+  - Disponibilidad
+
+### 4.2.3. Detalle del Libro
+- Mostrar portada grande.
+- Mostrar metadatos completos:
+  - Título, autor, ISBN, año, sinopsis, categoría.
+- Indicar disponibilidad.
+- Botón de préstamo (si está libre).
+- Botón de lectura (si está prestado al usuario actual).
+
+---
+
+## 4.3. Catálogo Personal del Usuario
+
+### 4.3.1. Mis Préstamos
+- Listado de libros actualmente prestados.
+- Acceso directo al visor de lectura.
+- Mostrar progreso (última página leída).
+
+### 4.3.2. Histórico de Lectura
+- Listado cronológico de libros leídos.
+- Posibilidad de añadir comentarios.
+- Visualización del estado del préstamo.
+
+---
+
+## 4.4. Lectura Virtual
+
+### 4.4.1. Visor de Lectura
+- Visualización del libro digital.
+- Controles:
+  - Cambio de página.
+  - Ajuste de tamaño de fuente.
+  - Marcado de página.
+- Guardado automático de la última página leída.
+- Reanudación desde el punto exacto.
+
+---
+
+## 4.5. Autenticación y Registro
+
+### 4.5.1. Login
+- Acceso mediante:
+  - Usuario o email.
+  - Contraseña.
+- Mensaje ambiguo en caso de error.
+- Envío de email de intento fallido.
+- Generación de JWT en caso de éxito.
+
+### 4.5.2. Registro de Usuario
+- Solicitud de todos los datos necesarios.
+- Validación de email y DNI.
+- Creación automática del usuario con rol USER.
+- Redirección a la pantalla de login tras el alta.
+
+---
+
+## 4.6. Navegación y Diseño
+
+### 4.6.1. Diseño Intuitivo
+- Interfaz clara y amigable.
+- Navegación consistente en todas las secciones.
+
+### 4.6.2. Navegación Eficiente
+- Menú accesible en todo momento.
+- Acceso rápido a:
+  - Inicio
+  - Catálogo
+  - Mis préstamos
+  - Perfil
+
+### 4.6.3. Búsquedas Avanzadas
+- Filtros combinados.
+- Ordenación dinámica.
+
+### 4.6.4. Diseño Visual
+- Esquema de colores coherente con temática de biblioteca.
+- SPA para fluidez.
+- Diseño responsive para móviles, tablets y PC.
+
+
+# 5. Requerimientos de Seguridad
+
+La seguridad es un pilar fundamental del sistema de Biblioteca Virtual.  
+El backend implementado en Java + Spring Boot incorpora mecanismos modernos de protección, mientras que el frontend SPA garantiza una interacción segura y controlada.
+
+A continuación se detallan los requerimientos de seguridad que el sistema debe cumplir.
+
+---
+
+## 5.1. Protección de Datos de Usuarios
+
+El sistema debe garantizar la protección de la información personal de los usuarios, cumpliendo con el Reglamento General de Protección de Datos (GDPR).
+
+### Requisitos
+- Cifrado de contraseñas mediante algoritmos seguros (BCrypt).
+- Almacenamiento seguro de datos sensibles.
+- Evaluación de qué datos requieren cifrado adicional (DNI, email, teléfono).
+- Prohibición de exponer datos personales en respuestas públicas de la API.
+- Uso de DTOs para evitar filtrado accidental de información interna.
+
+---
+
+## 5.2. Acceso Seguro
+
+El acceso al sistema debe realizarse mediante autenticación robusta.
+
+### Requisitos
+- Inicio de sesión mediante usuario/email + contraseña.
+- Validación de credenciales mediante Spring Security.
+- Generación de tokens JWT firmados con clave secreta.
+- Prohibición de acceso a endpoints sin token válido.
+- Roles y permisos gestionados mediante anotaciones (`@PreAuthorize`, `@Secured`).
+
+---
+
+## 5.3. Gestión Segura de Sesiones
+
+El sistema debe garantizar que cada interacción del usuario sea válida y segura.
+
+### Requisitos
+- Validación del token JWT en cada petición.
+- Expiración automática del token tras un periodo definido.
+- Renovación del token solo mediante login.
+- Invalidación del token en caso de baja o bloqueo del usuario.
+- Protección contra robo de sesión mediante:
+  - Tokens no reutilizables.
+  - No almacenamiento de tokens en cookies inseguras.
+
+---
+
+## 5.4. Protección contra Ataques Comunes
+
+El sistema debe implementar medidas contra vulnerabilidades habituales.
+
+### Requisitos
+- Protección contra **SQL Injection** mediante JPA/Hibernate.
+- Protección contra **XSS** mediante sanitización en el frontend.
+- Protección contra **CSRF**:
+  - No necesaria en APIs JWT stateless, pero debe estar explícitamente deshabilitada.
+- Limitación de intentos de login.
+- Registro de intentos fallidos y envío de email al usuario.
+
+---
+
+## 5.5. Privacidad de Datos (GDPR)
+
+El sistema debe cumplir con la normativa europea de protección de datos.
+
+### Requisitos
+- Derecho de acceso, rectificación y eliminación de datos.
+- Consentimiento explícito para el registro.
+- Política de privacidad accesible.
+- Eliminación segura de datos en caso de baja.
+- Registro de actividad mínima para auditoría.
+
+---
+
+## 5.6. Copias de Seguridad y Recuperación
+
+El sistema debe garantizar la continuidad del servicio.
+
+### Requisitos
+- Copias de seguridad periódicas de la base de datos.
+- Política de copias:
+  - Qué datos se copian.
+  - Periodicidad.
+  - Tipo de copia (completa, incremental).
+- Política de contingencias:
+  - Recuperación ante fallos de software.
+  - Recuperación ante fallos de hardware.
+- Pruebas periódicas de restauración.
+
+---
+
+## 5.7. Derechos de Autor y Licencias
+
+El sistema debe respetar la propiedad intelectual del contenido digital.
+
+### Requisitos
+- Control de acceso a libros digitales.
+- Prohibición de descarga no autorizada.
+- Protección del archivo digital mediante rutas seguras.
+- Registro de préstamos para auditoría.
+- Cumplimiento de licencias de uso de material digital.
+
+---
+
+## 5.8. Seguridad basada en Tokens JWT
+
+El sistema utiliza **JSON Web Tokens (JWT)** como mecanismo principal de autenticación y autorización.  
+Este enfoque permite una arquitectura **stateless**, donde el servidor no mantiene sesiones en memoria.
+
+### Requisitos
+- Generación de un token JWT al iniciar sesión correctamente.
+- El token debe incluir:
+  - Identificador del usuario (subject)
+  - Rol del usuario
+  - Fecha de emisión
+  - Fecha de expiración
+- El token debe estar firmado con una clave secreta definida en `application.properties`.
+- El cliente debe enviar el token en cada petición mediante el encabezado:
+
+```json
+Authorization: Bearer <token>
+```
+
+- El backend debe validar:
+- Firma del token
+- Integridad del contenido
+- Expiración
+- Coincidencia del issuer
+- Si el token es inválido o ha expirado:
+- El backend debe devolver un error 401.
+- No se debe permitir el acceso a ningún endpoint protegido.
+- El token no debe almacenarse en cookies inseguras.
+- El token no debe contener información sensible (solo claims mínimos).
+- El backend debe extraer el usuario autenticado desde el token en cada petición mediante un filtro de seguridad.
+
+### Objetivo
+Garantizar un sistema seguro, escalable y sin estado, evitando vulnerabilidades asociadas a sesiones tradicionales.
