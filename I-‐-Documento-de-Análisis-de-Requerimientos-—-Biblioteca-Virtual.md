@@ -93,6 +93,7 @@ El sistema sigue una arquitectura web moderna, con separación clara entre front
 flowchart TD
     A[Cliente SPA (React)] --> B[API REST (Spring Boot + Java 17)]
     B --> C[Base de Datos (MySQL)]
+
 ``
 ### Características clave
 - Comunicación mediante JSON.
