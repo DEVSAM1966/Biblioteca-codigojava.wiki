@@ -89,11 +89,9 @@ Las decisiones finales del proyecto fueron:
 ## 2.3. Arquitectura General del Sistema
 
 El sistema sigue una arquitectura web moderna, con separación clara entre frontend y backend:
-```mermaid
-flowchart TD
-    A[Cliente SPA (React)] --> B[API REST (Spring Boot + Java 17)]
-    B --> C[Base de Datos (MySQL)]
-```
+
+![Arquitectura del Sistema](src/main/resources/static/diseño-sistema-requerimientos.png)
+
 ### Características clave
 - Comunicación mediante JSON.
 - Separación estricta entre presentación, lógica y datos.
