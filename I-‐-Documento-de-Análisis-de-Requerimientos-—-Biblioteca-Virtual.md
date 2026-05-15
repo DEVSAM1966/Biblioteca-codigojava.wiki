@@ -90,7 +90,7 @@ Las decisiones finales del proyecto fueron:
 
 El sistema sigue una arquitectura web moderna, con separación clara entre frontend y backend:
 
-![Arquitectura del Sistema](src/main/resources/static/diseño-sistema-requerimientos.png)
+<img width="582" height="469" alt="diseño-sistema-requerimientos" src="https://github.com/user-attachments/assets/dbebe149-9b9c-4e3d-bd94-6902bb7402a3" />
 
 ### Características clave
 - Comunicación mediante JSON.
