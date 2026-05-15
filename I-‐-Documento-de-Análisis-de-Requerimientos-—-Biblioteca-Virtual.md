@@ -1075,49 +1075,18 @@ Estos diagramas complementan la descripción textual de los casos de uso present
 
 Representa la visión global del sistema, mostrando los actores principales y sus interacciones con las funcionalidades clave.
 
-```mermaid
-usecaseDiagram
-    usecaseDiagram
-    actor Usuario
-    actor Administrador as Admin
+Usuario
+   |-- Iniciar Sesión
+   |-- Registrarse
+   |-- Buscar Libros
+   |-- Ver Detalle del Libro
+   |-- Solicitar Préstamo
+   |-- Leer Libro Digital
+   |-- Consultar Histórico
 
-    Usuario --> (Iniciar Sesión)
-    Usuario --> (Registrarse)
-    Usuario --> (Buscar Libros)
-    Usuario --> (Ver Detalle del Libro)
-    Usuario --> (Solicitar Préstamo)
-    Usuario --> (Leer Libro Digital)
-    Usuario --> (Consultar Histórico)
 
-    Admin --> (Gestionar Libros)
-    Admin --> (Gestionar Usuarios)
-    Admin --> (Gestionar Préstamos)
-```
----
-
-## 10.2. Diagrama de Casos de Uso del Usuario
-```mermaid
-usecaseDiagram
-    actor Usuario
-
-    Usuario --> (Iniciar Sesión)
-    Usuario --> (Registrarse)
-    Usuario --> (Buscar Libros)
-    Usuario --> (Ver Detalle del Libro)
-    Usuario --> (Solicitar Préstamo)
-    Usuario --> (Leer Libro Digital)
-    Usuario --> (Consultar Histórico)
-```
----
-
-## 10.3. Diagrama de Casos de Uso del Administrador
-```mermaid
-usecaseDiagram
-    actor Administrador as Admin
-
-    Admin --> (Gestionar Libros)
-    Admin --> (Gestionar Usuarios)
-    Admin --> (Gestionar Préstamos)
-```
-
+Administrador
+   |-- Gestionar Libros
+   |-- Gestionar Usuarios
+   |-- Gestionar Préstamos
 
