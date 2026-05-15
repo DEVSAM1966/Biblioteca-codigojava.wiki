@@ -528,3 +528,596 @@ Authorization: Bearer <token>
 
 ### Objetivo
 Garantizar un sistema seguro, escalable y sin estado, evitando vulnerabilidades asociadas a sesiones tradicionales.
+
+
+# 6. Requerimientos de Interfaz
+
+Los requerimientos de interfaz definen cómo debe interactuar el usuario con el sistema, qué elementos visuales deben mostrarse y cómo debe comportarse la aplicación en términos de usabilidad, accesibilidad y diseño.  
+El frontend está desarrollado como una **SPA (Single Page Application)** en React, lo que permite una navegación fluida sin recargas completas de página.
+
+---
+
+## 6.1. Interfaz del Usuario (Frontend)
+
+### 6.1.1. Diseño General
+- Interfaz intuitiva, clara y fácil de usar.
+- Diseño responsive compatible con:
+  - Móviles
+  - Tablets
+  - Ordenadores
+- Esquema de colores coherente con la temática de biblioteca.
+- Tipografías legibles y consistentes.
+- Componentes reutilizables para mantener coherencia visual.
+
+---
+
+## 6.2. Pantallas Principales
+
+### 6.2.1. Pantalla de Inicio
+- Logotipo y menú principal.
+- Acceso a:
+  - Login
+  - Registro
+  - Catálogo
+- Barra de búsqueda visible y accesible.
+- Libros destacados o recientes.
+
+### 6.2.2. Pantalla de Login
+- Campos:
+  - Usuario o email
+  - Contraseña
+- Botón de acceso.
+- Mensaje ambiguo en caso de error.
+- Enlace a registro.
+
+### 6.2.3. Pantalla de Registro
+- Formulario completo con validaciones:
+  - Nombre, apellidos, DNI, email, teléfono, dirección, contraseña.
+- Mensajes de error claros.
+- Redirección automática al login tras el registro.
+
+### 6.2.4. Pantalla de Resultados de Búsqueda
+- Lista de tarjetas con:
+  - Portada (miniatura)
+  - Título
+  - Autor
+  - Categoría
+  - Disponibilidad
+- Filtros avanzados:
+  - Categoría
+  - Autor
+  - Disponibilidad
+- Ordenación:
+  - Título
+  - Autor
+  - Categoría
+
+### 6.2.5. Pantalla de Detalle del Libro
+- Portada grande.
+- Información completa:
+  - Título, autor, ISBN, año, sinopsis.
+- Estado del libro:
+  - Disponible
+  - Prestado
+- Botones:
+  - Solicitar préstamo
+  - Leer (si ya está prestado al usuario)
+- Información del editor.
+
+### 6.2.6. Pantalla de Lectura Virtual
+- Visor de lectura integrado.
+- Controles:
+  - Avanzar página
+  - Retroceder página
+  - Ajustar tamaño de fuente
+  - Marcar página
+- Guardado automático de progreso.
+
+### 6.2.7. Pantalla de Catálogo Personal
+- Listado de libros prestados.
+- Acceso directo al visor.
+- Progreso de lectura.
+- Histórico de lectura con comentarios.
+
+---
+
+## 6.3. Navegación
+
+### 6.3.1. Menú Principal
+- Accesible en todas las pantallas.
+- Opciones:
+  - Inicio
+  - Catálogo
+  - Mis préstamos
+  - Mi perfil
+  - Logout
+
+### 6.3.2. Navegación SPA
+- Transiciones sin recarga completa.
+- Estados gestionados mediante React Hooks o Redux (según implementación final).
+- Rutas protegidas para usuarios autenticados.
+
+---
+
+## 6.4. Accesibilidad
+
+### Requisitos
+- Contrastes adecuados para lectura.
+- Tamaños de fuente ajustables.
+- Etiquetas ARIA en elementos interactivos.
+- Navegación mediante teclado.
+- Mensajes de error claros y visibles.
+
+---
+
+## 6.5. Interfaz para Administradores
+
+### Funcionalidades visuales
+- Panel de control con:
+  - Gestión de libros
+  - Gestión de usuarios
+  - Gestión de préstamos
+- Formularios claros y validados.
+- Tablas con filtros y ordenación.
+- Indicadores visuales de estado (activo, bloqueado, prestado, disponible).
+
+
+# 7. Requerimientos No Funcionales
+
+Los requerimientos no funcionales definen las características de calidad que debe cumplir el sistema, más allá de su funcionalidad.  
+Incluyen rendimiento, disponibilidad, escalabilidad, mantenibilidad, usabilidad y otros aspectos clave para garantizar un servicio robusto y eficiente.
+
+---
+
+## 7.1. Rendimiento
+
+El sistema debe ofrecer tiempos de respuesta adecuados y un comportamiento fluido tanto en frontend como en backend.
+
+### Requisitos
+- Tiempo de respuesta del backend inferior a 500 ms en operaciones estándar.
+- Carga inicial del frontend optimizada mediante:
+  - Lazy loading
+  - Minificación de recursos
+  - Cacheo de assets estáticos
+- Consultas a la base de datos optimizadas mediante índices en campos críticos (ISBN, email, DNI).
+- Capacidad para manejar múltiples solicitudes concurrentes sin degradación significativa.
+
+---
+
+## 7.2. Escalabilidad
+
+El sistema debe poder crecer en volumen de usuarios, libros y préstamos sin requerir rediseños profundos.
+
+### Requisitos
+- Arquitectura preparada para escalado vertical (VPS) y horizontal (Cloud).
+- Backend stateless gracias al uso de JWT.
+- Separación clara entre frontend, backend y base de datos.
+- Posibilidad de migrar a contenedores (Docker) sin cambios estructurales.
+
+---
+
+## 7.3. Disponibilidad
+
+El sistema debe estar disponible para los usuarios la mayor parte del tiempo.
+
+### Requisitos
+- Disponibilidad mínima del 99 %.
+- Mecanismos de recuperación ante fallos.
+- Copias de seguridad periódicas.
+- Monitorización del servidor y servicios críticos.
+
+---
+
+## 7.4. Mantenibilidad
+
+El sistema debe ser fácil de mantener, extender y depurar.
+
+### Requisitos
+- Código organizado siguiendo patrones MVC y principios SOLID.
+- Uso de DTOs y servicios para desacoplar capas.
+- Documentación clara de endpoints (OpenAPI/Swagger).
+- Comentarios mínimos pero significativos.
+- Estructura modular en React con componentes reutilizables.
+- Control de versiones mediante Git.
+
+---
+
+## 7.5. Seguridad (Complementaria)
+
+Además de los requerimientos funcionales de seguridad, se establecen requisitos no funcionales adicionales.
+
+### Requisitos
+- Uso de HTTPS en producción.
+- Claves JWT almacenadas en variables de entorno.
+- Políticas de contraseñas seguras.
+- Logs de auditoría para accesos y operaciones críticas.
+- Protección contra ataques de fuerza bruta.
+
+---
+
+## 7.6. Usabilidad
+
+El sistema debe ser fácil de usar para usuarios de diferentes niveles técnicos.
+
+### Requisitos
+- Interfaz intuitiva y consistente.
+- Navegación clara y accesible.
+- Mensajes de error comprensibles.
+- Diseño responsive para dispositivos móviles.
+- Accesibilidad AA según WCAG cuando sea posible.
+
+---
+
+## 7.7. Compatibilidad
+
+El sistema debe funcionar correctamente en diferentes entornos.
+
+### Requisitos
+- Compatibilidad con navegadores modernos:
+  - Chrome
+  - Firefox
+  - Edge
+  - Safari
+- Backend compatible con Java 17.
+- Base de datos compatible con MySQL 8+.
+- API REST interoperable con cualquier cliente HTTP.
+
+---
+
+## 7.8. Fiabilidad
+
+El sistema debe operar de forma estable y consistente.
+
+### Requisitos
+- Manejo adecuado de errores y excepciones.
+- Validaciones en todas las capas.
+- Pruebas unitarias y de integración en backend.
+- Pruebas funcionales en frontend.
+- Registro de fallos y métricas de rendimiento.
+
+
+# 8. Requerimientos del Sistema (Hardware y Software)
+
+Esta sección define los requisitos mínimos y recomendados para ejecutar el sistema de Biblioteca Virtual, tanto en entornos de desarrollo como en producción.  
+Incluye especificaciones de hardware, software, dependencias y configuraciones necesarias para garantizar un funcionamiento estable y eficiente.
+
+---
+
+## 8.1. Requerimientos de Hardware
+
+### 8.1.1. Servidor Backend (Spring Boot)
+**Mínimo**
+- CPU: 1 núcleo
+- RAM: 2 GB
+- Almacenamiento: 10 GB
+- Conectividad: 10 Mbps
+
+**Recomendado**
+- CPU: 2–4 núcleos
+- RAM: 4–8 GB
+- Almacenamiento SSD: 20–50 GB
+- Conectividad: 100 Mbps
+
+### 8.1.2. Servidor de Base de Datos (MySQL)
+**Mínimo**
+- CPU: 1 núcleo
+- RAM: 2 GB
+- Almacenamiento: 10 GB
+
+**Recomendado**
+- CPU: 2–4 núcleos
+- RAM: 4–8 GB
+- Almacenamiento SSD: 20–100 GB
+- Copias de seguridad externas
+
+### 8.1.3. Servidor Frontend (React SPA)
+- Puede servirse desde:
+  - Nginx
+  - Apache
+  - CDN
+  - O el propio backend (no recomendado en producción)
+- Requisitos mínimos:
+  - CPU: 1 núcleo
+  - RAM: 512 MB
+  - Almacenamiento: 1–2 GB
+
+---
+
+## 8.2. Requerimientos de Software
+
+### 8.2.1. Backend
+- Java 17
+- Spring Boot 3.x
+- Spring Security
+- JWT (jjwt o similar)
+- Maven o Gradle
+- MySQL Connector
+- Lombok (opcional pero recomendado)
+- OpenAPI/Swagger
+
+### 8.2.2. Base de Datos
+- MySQL 8.x
+- Soporte para InnoDB
+- Configuración recomendada:
+  - `max_connections = 100`
+  - `innodb_buffer_pool_size = 1G` (ajustable)
+  - `sql_mode` compatible con JPA
+
+### 8.2.3. Frontend
+- Node.js 18+
+- React 18+
+- React Router
+- Axios o Fetch API
+- Vite o Create React App
+- Librerías UI opcionales:
+  - Material UI
+  - Bootstrap
+  - TailwindCSS
+
+---
+
+## 8.3. Requerimientos de Red
+
+### Requisitos
+- Puerto abierto para backend: **8080** (o configurado)
+- Puerto para frontend: **3000** (desarrollo)
+- Puerto MySQL: **3306**
+- HTTPS obligatorio en producción
+- Firewall configurado para permitir solo:
+  - HTTP/HTTPS
+  - SSH (si aplica)
+  - MySQL solo accesible internamente
+
+---
+
+## 8.4. Requerimientos de Desarrollo
+
+### Herramientas necesarias
+- IDE recomendado:
+  - IntelliJ IDEA
+  - Eclipse
+  - VS Code (con extensiones Java)
+- Cliente MySQL:
+  - MySQL Workbench
+  - DBeaver
+- Git + GitHub
+- Postman o Insomnia para pruebas de API
+
+---
+
+## 8.5. Requerimientos de Producción
+
+### Requisitos
+- Sistema operativo:
+  - Linux (Ubuntu Server 22.04 recomendado)
+  - Windows Server (opcional)
+- Servicios:
+  - Nginx como reverse proxy
+  - Certbot para certificados SSL
+- Logs:
+  - Rotación automática
+  - Almacenamiento externo opcional
+- Monitorización:
+  - Grafana + Prometheus (opcional)
+  - UptimeRobot (externo)
+
+---
+
+## 8.6. Requerimientos de Seguridad del Entorno
+
+### Requisitos
+- Variables de entorno para:
+  - Clave JWT
+  - Credenciales MySQL
+- No almacenar secretos en el repositorio
+- Actualizaciones periódicas del sistema operativo
+- Copias de seguridad automáticas
+- Acceso SSH restringido por clave pública
+
+
+# 9. Casos de Uso
+
+Los casos de uso describen las interacciones principales entre los actores del sistema y la aplicación.  
+Permiten entender qué acciones puede realizar cada tipo de usuario y cómo responde el sistema ante dichas acciones.
+
+Los actores principales son:
+
+- **Usuario**: Persona registrada que accede al catálogo, realiza préstamos y lee libros.
+- **Administrador**: Gestiona usuarios, libros y préstamos.
+- **Sistema**: Backend que valida, procesa y almacena la información.
+
+---
+
+## 9.1. Caso de Uso: Iniciar Sesión
+
+**Actor:** Usuario  
+**Objetivo:** Acceder al sistema mediante credenciales válidas.
+
+**Flujo principal**
+1. El usuario introduce email/usuario y contraseña.
+2. El sistema valida las credenciales.
+3. Si son correctas, genera un token JWT.
+4. El usuario accede a su área personal.
+
+**Flujo alternativo**
+- Credenciales incorrectas → mensaje ambiguo y registro del intento fallido.
+
+---
+
+## 9.2. Caso de Uso: Registrarse
+
+**Actor:** Usuario  
+**Objetivo:** Crear una cuenta en el sistema.
+
+**Flujo principal**
+1. El usuario completa el formulario de registro.
+2. El sistema valida los datos (email, DNI, contraseña…).
+3. Se crea el usuario con rol USER.
+4. Se redirige al login.
+
+**Flujo alternativo**
+- Email o DNI ya existentes → mensaje de error.
+
+---
+
+## 9.3. Caso de Uso: Buscar Libros
+
+**Actor:** Usuario  
+**Objetivo:** Localizar libros mediante filtros o búsqueda.
+
+**Flujo principal**
+1. El usuario introduce un término o selecciona filtros.
+2. El sistema consulta la base de datos.
+3. Se muestran los resultados en tarjetas.
+
+---
+
+## 9.4. Caso de Uso: Ver Detalle del Libro
+
+**Actor:** Usuario  
+**Objetivo:** Consultar información completa de un libro.
+
+**Flujo principal**
+1. El usuario selecciona un libro.
+2. El sistema muestra portada, autor, ISBN, sinopsis, categoría y disponibilidad.
+
+---
+
+## 9.5. Caso de Uso: Solicitar Préstamo
+
+**Actor:** Usuario  
+**Objetivo:** Obtener acceso temporal a un libro digital.
+
+**Flujo principal**
+1. El usuario pulsa “Solicitar préstamo”.
+2. El sistema verifica disponibilidad.
+3. Si está disponible:
+   - Registra el préstamo.
+   - Marca el libro como no disponible.
+4. El usuario puede comenzar la lectura.
+
+**Flujo alternativo**
+- Libro ya prestado → mensaje de no disponibilidad.
+
+---
+
+## 9.6. Caso de Uso: Leer Libro Digital
+
+**Actor:** Usuario  
+**Objetivo:** Acceder al visor de lectura.
+
+**Flujo principal**
+1. El usuario abre el libro prestado.
+2. El visor muestra el contenido.
+3. El sistema guarda automáticamente la última página leída.
+
+---
+
+## 9.7. Caso de Uso: Gestionar Libros (ADMIN)
+
+**Actor:** Administrador  
+**Objetivo:** Mantener actualizado el catálogo.
+
+**Flujo principal**
+1. Crear, editar o eliminar libros.
+2. Subir archivos digitales y portadas.
+3. Asignar categorías.
+4. Actualizar disponibilidad.
+
+---
+
+## 9.8. Caso de Uso: Gestionar Usuarios (ADMIN)
+
+**Actor:** Administrador  
+**Objetivo:** Administrar cuentas de usuario.
+
+**Flujo principal**
+1. Crear, modificar o eliminar usuarios.
+2. Bloquear o desbloquear cuentas.
+3. Cambiar roles (USER, SUPPORT, ADMIN).
+
+---
+
+## 9.9. Caso de Uso: Gestionar Préstamos (ADMIN)
+
+**Actor:** Administrador  
+**Objetivo:** Controlar el estado de los préstamos.
+
+**Flujo principal**
+1. Consultar préstamos activos.
+2. Forzar devoluciones si es necesario.
+3. Aplicar penalizaciones por retraso.
+
+---
+
+## 9.10. Caso de Uso: Consultar Histórico
+
+**Actor:** Usuario  
+**Objetivo:** Revisar libros leídos y comentarios.
+
+**Flujo principal**
+1. El usuario accede a “Histórico”.
+2. El sistema muestra:
+   - Libros leídos
+   - Fechas
+   - Comentarios
+   - Estado del préstamo
+
+
+# 10. Diagramas de Casos de Uso
+
+Los diagramas de casos de uso permiten visualizar de forma gráfica las interacciones entre los actores del sistema y las funcionalidades principales.  
+Estos diagramas complementan la descripción textual de los casos de uso presentada en la sección anterior.
+
+---
+
+## 10.1. Diagrama General de Casos de Uso
+
+Representa la visión global del sistema, mostrando los actores principales y sus interacciones con las funcionalidades clave.
+
+```mermaid
+usecaseDiagram
+    usecaseDiagram
+    actor Usuario
+    actor Administrador as Admin
+
+    Usuario --> (Iniciar Sesión)
+    Usuario --> (Registrarse)
+    Usuario --> (Buscar Libros)
+    Usuario --> (Ver Detalle del Libro)
+    Usuario --> (Solicitar Préstamo)
+    Usuario --> (Leer Libro Digital)
+    Usuario --> (Consultar Histórico)
+
+    Admin --> (Gestionar Libros)
+    Admin --> (Gestionar Usuarios)
+    Admin --> (Gestionar Préstamos)
+```
+---
+
+## 10.2. Diagrama de Casos de Uso del Usuario
+```mermaid
+usecaseDiagram
+    actor Usuario
+
+    Usuario --> (Iniciar Sesión)
+    Usuario --> (Registrarse)
+    Usuario --> (Buscar Libros)
+    Usuario --> (Ver Detalle del Libro)
+    Usuario --> (Solicitar Préstamo)
+    Usuario --> (Leer Libro Digital)
+    Usuario --> (Consultar Histórico)
+```
+---
+
+## 10.3. Diagrama de Casos de Uso del Administrador
+```mermaid
+usecaseDiagram
+    actor Administrador as Admin
+
+    Admin --> (Gestionar Libros)
+    Admin --> (Gestionar Usuarios)
+    Admin --> (Gestionar Préstamos)
+```
+
+
