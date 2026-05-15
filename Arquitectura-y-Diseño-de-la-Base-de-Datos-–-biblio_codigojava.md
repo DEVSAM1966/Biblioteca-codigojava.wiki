@@ -27,6 +27,7 @@
     16.2. Scripts de Verificación  
     16.3. Diagramas ERD  
 
+
 # 1. Introducción
 
 El presente documento constituye la especificación técnica oficial de la base de datos del sistema **biblio_codigojava**, utilizada por la plataforma de gestión bibliotecaria desarrollada en Spring Boot. Su propósito es proporcionar una visión completa, rigurosa y estructurada del diseño de la base de datos, permitiendo a desarrolladores, arquitectos y administradores comprender en profundidad su organización interna, sus entidades, relaciones, restricciones y reglas de integridad.
@@ -48,6 +49,7 @@ El objetivo principal es garantizar:
 - Un modelo de datos estable, mantenible y alineado con las necesidades del sistema.
 
 A lo largo de este documento se detallan los modelos conceptuales, lógicos y físicos, así como las decisiones de diseño que sustentan la arquitectura de datos del sistema.
+
 
 # 2. Alcance del Documento
 
@@ -73,6 +75,7 @@ El alcance **no incluye**:
 
 Este documento se centra exclusivamente en el **diseño estructural de la base de datos**, proporcionando una referencia técnica precisa para desarrolladores, arquitectos y administradores.
 
+
 # 3. Arquitectura General de la Base de Datos
 
 La base de datos del sistema **biblio_codigojava** está diseñada bajo una arquitectura relacional clásica, implementada en **MySQL 8.x**, y orientada a garantizar integridad, consistencia y mantenibilidad a largo plazo. Su estructura se fundamenta en un conjunto de entidades principales que representan los elementos esenciales del dominio bibliotecario: libros, autores, editoriales, categorías, usuarios, préstamos e historiales.
@@ -88,4 +91,286 @@ La arquitectura se compone de los siguientes elementos clave:
 - **Separación entre diseño y despliegue**: aunque la base de datos se ejecuta en un contenedor Docker, este documento se centra exclusivamente en su arquitectura interna, dejando el entorno de ejecución documentado en un anexo independiente.
 
 Esta arquitectura proporciona una base sólida para el funcionamiento del sistema, permitiendo consultas eficientes, mantenimiento seguro y una evolución controlada del modelo de datos.
+
+
+# 4. Modelo Conceptual
+
+El modelo conceptual representa la estructura fundamental de la información gestionada por el sistema **biblio_codigojava**, describiendo las entidades principales del dominio y las relaciones existentes entre ellas. Este modelo se centra en los conceptos del negocio bibliotecario, sin considerar aún aspectos técnicos como tipos de datos, índices o restricciones físicas.
+
+A nivel conceptual, la base de datos se organiza en torno a siete entidades principales:
+
+- **Authors**: Representa a los autores de las obras registradas en el sistema.
+- **Publishers**: Contiene la información de las editoriales responsables de la publicación de los libros.
+- **Categories**: Define las categorías y subtemas que clasifican cada obra.
+- **Books**: Constituye el núcleo del sistema, representando cada libro disponible en la biblioteca.
+- **Users**: Agrupa a los usuarios registrados que pueden solicitar préstamos.
+- **Loans**: Registra los préstamos realizados por los usuarios sobre los libros.
+- **Histories**: Almacena los comentarios o reseñas asociados a préstamos ya realizados.
+
+## Relaciones conceptuales
+
+El modelo conceptual establece las siguientes relaciones entre entidades:
+
+- **Un Author puede tener múltiples Books**, pero cada Book tiene un único Author principal.
+- **Un Publisher puede publicar múltiples Books**, pero cada Book pertenece a un único Publisher.
+- **Una Category puede clasificar múltiples Books**, pero cada Book pertenece a una única Category.
+- **Un User puede realizar múltiples Loans**, pero cada Loan pertenece a un único User.
+- **Un Book puede estar asociado a múltiples Loans**, pero cada Loan corresponde a un único Book.
+- **Un Loan puede tener un único History**, y cada History está asociado a un único Loan.
+
+Estas relaciones permiten estructurar el dominio bibliotecario de forma coherente, garantizando que cada entidad represente un concepto único y que las interacciones entre ellas reflejen los procesos reales del sistema.
+
+El modelo conceptual sirve como base para la construcción del modelo lógico, donde se detallarán claves primarias, claves foráneas y cardinalidades exactas.
+
+
+# 5. Modelo Lógico
+
+El modelo lógico define la estructura formal de la base de datos del sistema **biblio_codigojava**, especificando las entidades, sus claves primarias, claves foráneas y las relaciones entre ellas. Este modelo constituye la base para la implementación física en MySQL y garantiza la integridad referencial del sistema.
+
+A continuación se describen las entidades y sus relaciones desde una perspectiva estrictamente lógica, sin detallar aún los tipos de datos ni configuraciones específicas del motor.
+
+---
+
+## 5.1. Entidades y Claves Primarias
+
+El sistema está compuesto por siete entidades principales, cada una con su clave primaria definida:
+
+- **Authors**  
+  - PK: `author_id`
+
+- **Publishers**  
+  - PK: `publisher_id`
+
+- **Categories**  
+  - PK: `category_id`
+
+- **Books**  
+  - PK: `isbn`
+
+- **Users**  
+  - PK: `user_id`
+
+- **Loans**  
+  - PK: `loan_id`
+
+- **Histories**  
+  - PK: `history_id`
+
+---
+
+## 5.2. Relaciones y Claves Foráneas
+
+El modelo lógico establece las siguientes relaciones formales entre entidades:
+
+### **Books**
+- FK `author_id` → Authors(`author_id`)
+- FK `publisher_id` → Publishers(`publisher_id`)
+- FK `category_id` → Categories(`category_id`)
+
+### **Loans**
+- FK `user_id` → Users(`user_id`)
+- FK `isbn` → Books(`isbn`)
+
+### **Histories**
+- FK `loan_id` → Loans(`loan_id`)
+
+---
+
+## 5.3. Cardinalidades Lógicas
+
+Las cardinalidades derivadas del modelo conceptual se formalizan de la siguiente manera:
+
+- **Authors (1) → (N) Books**  
+  Un autor puede tener múltiples libros; cada libro tiene un único autor.
+
+- **Publishers (1) → (N) Books**  
+  Una editorial puede publicar múltiples libros; cada libro pertenece a una única editorial.
+
+- **Categories (1) → (N) Books**  
+  Una categoría puede clasificar múltiples libros; cada libro pertenece a una única categoría.
+
+- **Users (1) → (N) Loans**  
+  Un usuario puede realizar múltiples préstamos; cada préstamo pertenece a un único usuario.
+
+- **Books (1) → (N) Loans**  
+  Un libro puede estar asociado a múltiples préstamos; cada préstamo corresponde a un único libro.
+
+- **Loans (1) → (1) Histories**  
+  Cada préstamo puede tener un único historial asociado; cada historial pertenece a un único préstamo.
+
+---
+
+## 5.4. Restricciones Lógicas
+
+El modelo lógico incorpora las siguientes restricciones:
+
+- **Integridad de entidad**:  
+  Todas las entidades poseen claves primarias no nulas y únicas.
+
+- **Integridad referencial**:  
+  Todas las relaciones están definidas mediante claves foráneas explícitas.
+
+- **Restricciones de unicidad**:  
+  - Authors: `name_author` es único.  
+  - Users: `dni`, `email` y `phone` son únicos.
+
+- **Reglas de actualización y eliminación**:  
+  - ON UPDATE: CASCADE en todas las relaciones.  
+  - ON DELETE:  
+    - RESTRICT en todas las entidades principales (Authors, Publishers, Categories, Users, Books).  
+    - CASCADE únicamente en la relación Histories → Loans.
+
+Estas reglas garantizan la consistencia del modelo y evitan la pérdida accidental de información crítica.
+
+---
+
+El modelo lógico constituye la base para el modelo físico, donde se detallarán los tipos de datos, longitudes, índices y definiciones completas de cada tabla.
+
+
+# 6. Modelo Físico
+
+El modelo físico describe la implementación concreta de la base de datos **biblio_codigojava** en MySQL 8.x. Incluye la definición exacta de las tablas, los tipos de datos utilizados, las restricciones aplicadas y las claves primarias y foráneas que garantizan la integridad del sistema.
+
+A continuación se detalla la estructura física de cada entidad, basada en el estado real del esquema.
+
+---
+
+## 6.1. Authors
+
+| Campo        | Tipo          | Nulo | Clave | Extra          |
+|--------------|---------------|------|-------|----------------|
+| author_id    | int           | NO   | PK    | auto_increment |
+| name_author  | varchar(100)  | NO   | UNIQUE|                |
+
+**Restricciones:**
+- PK: `author_id`
+- UNIQUE: `name_author`
+
+---
+
+## 6.2. Publishers
+
+| Campo          | Tipo          | Nulo | Clave | Extra          |
+|----------------|---------------|------|-------|----------------|
+| publisher_id   | int           | NO   | PK    | auto_increment |
+| name_publisher | varchar(100)  | NO   |       |                |
+| address        | varchar(100)  | YES  |       |                |
+| city           | varchar(40)   | YES  |       |                |
+| province       | varchar(30)   | YES  |       |                |
+| postal_code    | varchar(20)   | YES  |       |                |
+| country        | varchar(30)   | YES  |       |                |
+| phone          | varchar(16)   | YES  |       |                |
+| notes          | varchar(255)  | YES  |       |                |
+
+**Restricciones:**
+- PK: `publisher_id`
+
+---
+
+## 6.3. Categories
+
+| Campo             | Tipo         | Nulo | Clave | Extra          |
+|-------------------|--------------|------|-------|----------------|
+| category_id       | int          | NO   | PK    | auto_increment |
+| name_category     | varchar(30)  | NO   |       |                |
+| subtopic_category | varchar(30)  | YES  |       |                |
+
+**Restricciones:**
+- PK: `category_id`
+
+---
+
+## 6.4. Books
+
+| Campo        | Tipo          | Nulo | Clave | Extra |
+|--------------|---------------|------|-------|-------|
+| isbn         | varchar(13)   | NO   | PK    |       |
+| title        | varchar(55)   | NO   |       |       |
+| pages        | int           | YES  |       |       |
+| summary      | varchar(255)  | YES  |       |       |
+| edition_date | date          | YES  |       |       |
+| book_cover   | varchar(255)  | YES  |       |       |
+| book_file    | varchar(255)  | YES  |       |       |
+| language     | varchar(20)   | YES  |       |       |
+| authors      | varchar(100)  | YES  |       |       |
+| author_id    | int           | YES  | FK    |       |
+| publisher_id | int           | YES  | FK    |       |
+| category_id  | int           | YES  | FK    |       |
+
+**Restricciones:**
+- PK: `isbn`
+- FK: `author_id` → Authors(`author_id`)
+- FK: `publisher_id` → Publishers(`publisher_id`)
+- FK: `category_id` → Categories(`category_id`)
+
+**Reglas ON DELETE / ON UPDATE:**
+- ON UPDATE CASCADE en todas las FK
+- ON DELETE RESTRICT en todas las FK
+
+---
+
+## 6.5. Users
+
+| Campo             | Tipo          | Nulo | Clave  | Extra          |
+|-------------------|---------------|------|--------|----------------|
+| user_id           | int           | NO   | PK     | auto_increment |
+| fullname          | varchar(100)  | NO   |        |                |
+| dni               | varchar(20)   | YES  | UNIQUE |                |
+| address           | varchar(100)  | YES  |        |                |
+| city              | varchar(40)   | YES  |        |                |
+| province          | varchar(30)   | YES  |        |                |
+| postal_code       | varchar(20)   | YES  |        |                |
+| country           | varchar(30)   | YES  |        |                |
+| phone             | varchar(16)   | YES  | UNIQUE |                |
+| email             | varchar(120)  | YES  | UNIQUE |                |
+| password          | varchar(255)  | YES  |        |                |
+| registration_date | date          | YES  |        |                |
+| user_drop         | tinyint(1)    | YES  |        | default 0      |
+| days_disciplinary | int           | YES  |        | default 0      |
+| role              | varchar(20)   | YES  |        |                |
+
+**Restricciones:**
+- PK: `user_id`
+- UNIQUE: `dni`, `email`, `phone`
+
+---
+
+## 6.6. Loans
+
+| Campo       | Tipo         | Nulo | Clave | Extra          |
+|-------------|--------------|------|-------|----------------|
+| loan_id     | int          | NO   | PK    | auto_increment |
+| loan_date   | date         | YES  |       |                |
+| return_date | date         | YES  |       |                |
+| user_id     | int          | YES  | FK    |                |
+| isbn        | varchar(13)  | YES  | FK    |                |
+
+**Restricciones:**
+- PK: `loan_id`
+- FK: `user_id` → Users(`user_id`)
+- FK: `isbn` → Books(`isbn`)
+
+**Reglas ON DELETE / ON UPDATE:**
+- ON UPDATE CASCADE
+- ON DELETE RESTRICT
+
+---
+
+## 6.7. Histories
+
+| Campo         | Tipo          | Nulo | Clave | Extra          |
+|---------------|---------------|------|-------|----------------|
+| history_id    | int           | NO   | PK    | auto_increment |
+| loan_id       | int           | YES  | FK    |                |
+| date_feedback | date          | YES  |       |                |
+| feedback      | varchar(255)  | YES  |       |                |
+
+**Restricciones:**
+- PK: `history_id`
+- FK: `loan_id` → Loans(`loan_id`)
+
+**Reglas ON DELETE / ON UPDATE:**
+- ON UPDATE CASCADE
+- ON DELETE CASCADE
+
 
