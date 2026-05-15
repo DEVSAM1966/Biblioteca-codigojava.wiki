@@ -1246,3 +1246,589 @@ END;
 - La base de datos se mantiene limpia, predecible y fácil de mantener.
 
 
+# 13. Seguridad y Control de Acceso
+
+La seguridad de la base de datos **biblio_codigojava** se fundamenta en un conjunto de medidas orientadas a proteger la integridad, confidencialidad y disponibilidad de los datos. Aunque la mayor parte del control de acceso se gestiona desde la capa de aplicación (Spring Boot), la base de datos implementa reglas y buenas prácticas que refuerzan la protección del sistema.
+
+---
+
+## 13.1. Gestión de Usuarios y Permisos en MySQL
+
+El sistema no utiliza múltiples usuarios de base de datos para operaciones internas.  
+Sin embargo, se recomienda la siguiente estructura de permisos:
+
+### Usuario de aplicación (recomendado)
+- Nombre sugerido: `app_biblio`
+- Permisos:
+  - SELECT, INSERT, UPDATE, DELETE sobre todas las tablas del esquema.
+  - Sin permisos de administración (DROP, ALTER, CREATE).
+  - Sin permisos globales.
+
+Ejemplo recomendado:
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON biblio_codigojava.*
+TO 'app_biblio'@'%';
+```
+
+### Usuario administrador (DBA)
+
+- Permisos completos sobre el esquema.
+
+- Uso restringido a mantenimiento y despliegues.
+
+--- 
+
+## 13.2. Control de Acceso desde la Aplicación
+
+La seguridad principal se gestiona desde la capa de aplicación mediante:
+
+- Autenticación basada en email + contraseña.
+
+- Roles definidos en la tabla Users:
+
+       - USER
+
+       - SUPPORT
+
+       - ADMIN
+
+### Reglas clave:
+
+- Solo ADMIN y SUPPORT acceden al panel administrativo.
+
+- SUPPORT no puede modificar su propio rol ni el de ADMIN.
+
+- USER solo accede a funcionalidades de préstamo y consulta.
+
+Estas reglas se aplican en la lógica del backend, no en la base de datos.
+
+---
+
+## 13.3. Protección de Datos Sensibles
+
+### Contraseñas
+
+- Almacenadas en formato hash (bcrypt o equivalente).
+
+- Longitud de campo password (varchar 255) adecuada para hashes seguros.
+
+### Datos personales
+
+- dni, email, phone protegidos mediante restricciones UNIQUE.
+
+- Evitan duplicidades y permiten trazabilidad segura.
+
+### Datos disciplinarios 
+
+- `days_disciplinary` permite sanciones sin eliminar usuarios.
+
+- `user_drop` permite desactivar cuentas sin perder historial.
+
+---
+
+## 13.4. Integridad Referencial como Mecanismo de Seguridad
+
+La base de datos utiliza reglas estrictas para evitar inconsistencias:
+
+- **ON DELETE RESTRICT** en todas las relaciones críticas.
+
+- **ON UPDATE CASCADE** para mantener coherencia.
+
+- **ON DELETE CASCADE** solo en Histories → Loans.
+
+Estas reglas evitan:
+
+- Eliminación accidental de autores, libros o usuarios con actividad.
+
+- Préstamos huérfanos.
+
+- Historiales sin préstamo asociado.
+
+---
+
+## 13.5. Prevención de Acciones No Permitidas
+
+### Eliminación de datos críticos
+
+No se permite eliminar:
+
+- Autores con libros asociados.
+
+- Editoriales con libros asociados.
+
+- Categorías con libros asociados.
+
+- Usuarios con préstamos.
+
+- Libros con préstamos.
+
+### Modificación de claves primarias
+
+Permitida solo bajo ON UPDATE CASCADE, pero no recomendada.
+
+---
+
+## 13.6. Buenas Prácticas de Seguridad Recomendadas
+
+- Uso de conexiones cifradas (SSL/TLS) entre backend y MySQL.
+
+- Rotación periódica de contraseñas del usuario de base de datos.
+
+- Auditoría de accesos mediante logs del servidor MySQL.
+
+- Evitar exponer MySQL directamente a internet.
+
+- Limitar accesos por IP cuando sea posible.
+
+- Respaldos cifrados y almacenados en ubicación segura.
+
+---
+
+## 13.7. Resumen General
+
+- La seguridad se basa en una combinación de permisos MySQL y control de acceso desde la aplicación.
+
+- Los roles del sistema se gestionan en la tabla Users, no en MySQL.
+
+- La integridad referencial actúa como barrera contra inconsistencias y eliminaciones indebidas.
+
+- Se aplican buenas prácticas de seguridad para proteger datos personales y operativos.
+
+- El modelo está diseñado para ser robusto, seguro y fácil de auditar.
+
+
+# 14. Respaldo y Recuperación
+
+El sistema **biblio_codigojava** requiere mecanismos de respaldo y recuperación que garanticen la continuidad operativa y la protección de los datos ante fallos, corrupción o errores humanos. Esta sección describe las estrategias recomendadas para realizar copias de seguridad, así como los procedimientos para restaurar la base de datos en caso de incidente.
+
+---
+
+## 14.1. Objetivos del Respaldo
+
+Los respaldos deben permitir:
+
+- Restaurar el sistema completo ante pérdida total de datos.
+- Recuperar información específica ante errores puntuales.
+- Mantener la integridad del catálogo bibliográfico y los historiales.
+- Minimizar el tiempo de inactividad en caso de fallo.
+
+---
+
+## 14.2. Elementos a Respaldar
+
+Los componentes críticos del sistema son:
+
+### Base de datos MySQL
+- Esquema completo `biblio_codigojava`
+- Tablas, índices, claves foráneas y restricciones
+- Datos operativos (Users, Books, Loans, Histories)
+- Datos de configuración
+
+### Archivos del sistema (si aplica)
+- Portadas (`book_cover`)
+- Archivos PDF (`book_file`)
+
+Estos archivos deben respaldarse junto con la base de datos para garantizar coherencia.
+
+---
+
+## 14.3. Estrategia de Respaldo Recomendada
+
+### Respaldo completo diario
+
+```bash
+mysqldump -u root -p biblio_codigojava > backup_full_$(date +%F).sql
+```
+
+### Respaldo incremental (opcional)
+
+- Basado en binlogs de MySQL.
+
+- Permite restaurar hasta un punto exacto en el tiempo.
+
+### Respaldo de archivos
+
+```bash
+tar -czf backup_files_$(date +%F).tar.gz /ruta/a/archivos/libros/
+```
+
+### Frecuencia recomendada
+
+- Diario: respaldo completo.
+
+- Cada hora: respaldo incremental (si el sistema tiene alta actividad).
+
+- Semanal: verificación de integridad de respaldos.
+
+---
+
+## 14.4. Almacenamiento de Respaldos
+
+Se recomienda utilizar una estrategia 3-2-1:
+
+- 3 copias de los datos.
+
+- 2 medios diferentes (disco local + almacenamiento externo).
+
+- 1 copia fuera del servidor (cloud o ubicación remota).
+
+Opciones recomendadas:
+
+- AWS S3
+
+- Google Cloud Storage
+
+
+
+- Azure Blob Storage
+
+- Servidor remoto vía SSH
+
+---
+
+## 14.5. Procedimiento de Recuperación
+
+### Restauración completa
+
+```bash
+mysql -u root -p biblio_codigojava < backup_full.sql
+```
+
+### Restauración desde binlogs (punto en el tiempo)
+
+```bash
+mysqlbinlog binlog.000001 | mysql -u root -p
+```
+
+### Restauración de archivos
+
+```bash
+tar -xzf backup_files.tar.gz -C /ruta/destino/
+```
+
+---
+
+## 14.6. Pruebas de Recuperación
+
+Para garantizar la fiabilidad del sistema, se recomienda:
+
+- Realizar pruebas de restauración mensuales.
+
+- Verificar integridad del esquema y relaciones.
+
+- Validar que los archivos asociados a libros coinciden con los registros de la base de datos.
+
+- Documentar cada prueba en un registro de auditoría.
+
+---
+
+## 14.7. Consideraciones de Seguridad
+
+- Los respaldos deben almacenarse cifrados.
+
+- Las claves de cifrado deben mantenerse en un gestor seguro.
+
+- Los archivos de respaldo no deben almacenarse en ubicaciones públicas.
+
+- Se recomienda restringir el acceso a respaldos solo a personal autorizado (DBA / DevOps).
+
+---
+
+## 14.8. Resumen General
+
+- El sistema requiere respaldos completos diarios y opcionalmente incrementales.
+
+- Se recomienda la estrategia 3-2-1 para almacenamiento seguro.
+
+- La recuperación debe ser rápida, documentada y probada regularmente.
+
+- Los respaldos deben incluir tanto la base de datos como los archivos asociados.
+
+- La seguridad de los respaldos es tan importante como la seguridad de la base de datos en producción.
+
+---
+
+# 15. Consideraciones de Rendimiento
+
+El rendimiento del sistema **biblio_codigojava** depende de un diseño de base de datos optimizado, índices estratégicos, consultas eficientes y una estructura normalizada que minimiza redundancias. Esta sección describe los factores clave que contribuyen al rendimiento actual y las recomendaciones para mantenerlo o mejorarlo a medida que el sistema crece.
+
+---
+
+## 15.1. Normalización y Tamaño de las Tablas
+
+El modelo está normalizado hasta **Tercera Forma Normal (3FN)**, lo que reduce:
+
+- Redundancia de datos.
+- Tamaño de las tablas.
+- Coste de almacenamiento.
+- Riesgo de inconsistencias.
+
+La normalización contribuye directamente a mejorar:
+
+- Velocidad de lectura.
+- Velocidad de escritura.
+- Eficiencia de índices.
+
+---
+
+## 15.2. Índices Estratégicos
+
+El rendimiento se ve reforzado por:
+
+- Índices primarios (PK) en todas las tablas.
+- Índices únicos en campos críticos (`dni`, `email`, `phone`, `name_author`).
+- Índices automáticos en claves foráneas.
+
+Estos índices aceleran:
+
+- JOINs frecuentes (Books ↔ Authors, Loans ↔ Users).
+- Búsquedas por campos únicos.
+- Validaciones de integridad referencial.
+
+---
+
+## 15.3. Tamaño y Tipo de Campos
+
+El uso de tipos de datos ajustados evita desperdicio de memoria:
+
+- `varchar` con longitudes razonables.
+- `tinyint(1)` para booleanos.
+- `date` para fechas.
+- `int` solo cuando es necesario.
+
+Esto reduce el tamaño de filas y mejora la velocidad de lectura.
+
+---
+
+## 15.4. Consultas Frecuentes y Optimización
+
+Las consultas más comunes del sistema son:
+
+- Búsqueda de libros por título, autor o categoría.
+- Listado de préstamos activos.
+- Historial de préstamos por usuario.
+
+Estas consultas están optimizadas gracias a:
+
+- Índices en claves foráneas.
+- JOINs sobre columnas indexadas.
+- Tablas con pocos campos no indexados.
+
+---
+
+## 15.5. Carga de Archivos Externos
+
+Los archivos asociados a libros (portadas y PDFs) **no se almacenan en la base de datos**, sino como rutas relativas.
+
+Esto evita:
+
+- Sobrecarga de I/O.
+- Tablas con campos BLOB pesados.
+- Crecimiento descontrolado del tamaño del esquema.
+
+Resultado:  
+**Consultas más rápidas y backups más ligeros.**
+
+---
+
+## 15.6. Escalabilidad del Sistema
+
+El modelo está preparado para escalar en:
+
+### Escalabilidad vertical
+- Más CPU, RAM o IOPS en el servidor MySQL.
+- Mejora directa en consultas complejas.
+
+### Escalabilidad horizontal (futuro)
+- Réplicas de lectura.
+- Balanceo de carga para consultas intensivas.
+- Separación de lectura/escritura.
+
+---
+
+## 15.7. Recomendaciones para Mantener el Rendimiento
+
+- Revisar índices cada 6–12 meses según patrones de uso.
+- Evitar consultas SELECT * en producción.
+- Limitar JOINs innecesarios.
+- Mantener estadísticas de MySQL actualizadas.
+- Optimizar consultas del backend antes de modificar el modelo.
+- Realizar EXPLAIN en consultas lentas.
+
+---
+
+## 15.8. Consideraciones de Crecimiento
+
+Si el volumen de datos aumenta significativamente:
+
+- Particionar la tabla Loans por fecha.
+- Crear índices compuestos en consultas de alta frecuencia.
+- Implementar caché en la capa de aplicación (Redis).
+- Desnormalizar parcialmente solo si es estrictamente necesario.
+
+---
+
+## 15.9. Resumen General
+
+- El modelo actual es eficiente, ligero y bien indexado.
+- La normalización y los índices garantizan un rendimiento óptimo.
+- La separación de archivos externos reduce carga en la base de datos.
+- El sistema está preparado para escalar según necesidades futuras.
+- Las recomendaciones permiten mantener un rendimiento estable a largo plazo.
+
+
+# 16. Anexos Técnicos
+
+Los anexos técnicos proporcionan información complementaria que facilita la comprensión del modelo de datos, su implementación y su mantenimiento. Incluyen diagramas conceptuales, convenciones de nomenclatura, ejemplos de datos y otros elementos útiles para desarrolladores, administradores y auditores del sistema.
+
+---
+
+## 16.1. Convenciones de Nomenclatura
+
+El sistema sigue un conjunto de reglas consistentes para garantizar claridad y coherencia:
+
+### Tablas
+- Nombres en **singular**.
+- Primera letra en mayúscula.
+- Ejemplos: `Books`, `Users`, `Loans`.
+
+### Columnas
+- Nombres en **snake_case**.
+- Descriptivos y sin abreviaturas ambiguas.
+- Ejemplos: `loan_date`, `name_author`, `postal_code`.
+
+### Claves primarias
+- Nombre estándar: `<tabla>_id`  
+  Ejemplo: `user_id`, `publisher_id`.
+
+### Claves foráneas
+- Mismo nombre que la PK referenciada.
+- Ejemplo: `author_id` en Books.
+
+---
+
+## 16.2. Tipos de Datos Utilizados
+
+El modelo utiliza tipos de datos optimizados para MySQL:
+
+- `int` para identificadores numéricos.
+- `varchar(n)` para textos cortos y medianos.
+- `date` para fechas.
+- `tinyint(1)` para valores booleanos.
+- `varchar(255)` para rutas de archivos.
+- `varchar(13)` para ISBN.
+
+---
+
+## 16.3. Ejemplo de Registro Completo (Libro)
+
+```json
+{
+  "isbn": "9788499890944",
+  "title": "El nombre del viento",
+  "pages": 872,
+  "summary": "Un joven llamado Kvothe narra su vida...",
+  "edition_date": "2011-03-01",
+  "book_cover": "covers/9788499890944.jpg",
+  "book_file": "files/9788499890944.pdf",
+  "language": "Español",
+  "authors": "Patrick Rothfuss",
+  "author_id": 12,
+  "publisher_id": 4,
+  "category_id": 7
+}
+```
+
+---
+
+## 16.4. Ejemplo de Registro Completo (Préstamo)
+
+```json
+{
+  "loan_id": 1021,
+  "loan_date": "2026-04-12",
+  "return_date": null,
+  "user_id": 55,
+  "isbn": "9788499890944"
+}
+```
+
+---
+
+## 16.5. Diagrama Conceptual (Descripción textual)
+
+- Authors (1) → (N) Books
+
+- Publishers (1) → (N) Books
+
+- Categories (1) → (N) Books
+
+- Users (1) → (N) Loans
+
+- Books (1) → (N) Loans
+
+- Loans (1) → (1) Histories
+
+Este diagrama resume la estructura relacional del sistema.
+
+---
+
+## 16.6. Reglas de Validación en la Aplicación (Resumen)
+
+Aunque no forman parte de la base de datos, se documentan para referencia:
+
+### Users
+
+- ``email`` debe tener formato válido.
+
+- ``dni`` debe cumplir formato nacional.
+
+- ``password`` debe almacenarse en hash.
+
+### Books
+
+- ``isbn`` debe tener 10 o 13 caracteres.
+
+- ``title`` no puede estar vacío.
+
+### Loans
+
+- ``loan_date`` no puede ser futura.
+
+- ``return_date`` debe ser posterior a ``loan_date``.
+
+---
+
+## 16.7. Consideraciones de Migración
+
+Para futuras versiones del sistema:
+
+- Añadir tabla ``Copies`` si se gestionan múltiples ejemplares por libro.
+
+- Añadir tabla ``Reservations`` si se habilitan reservas.
+
+- Añadir tabla ``Roles`` si se externaliza la gestión de permisos.
+
+---
+
+## 16.8. Resumen General
+
+Los anexos técnicos proporcionan:
+
+- Convenciones de nomenclatura.
+
+- Tipos de datos utilizados.
+
+- Ejemplos de registros reales.
+
+- Diagrama conceptual textual.
+
+- Reglas de validación aplicadas en la aplicación.
+
+- Consideraciones para futuras migraciones.
+
+Estos elementos complementan la documentación principal y facilitan el mantenimiento y evolución del sistema.
+
+
