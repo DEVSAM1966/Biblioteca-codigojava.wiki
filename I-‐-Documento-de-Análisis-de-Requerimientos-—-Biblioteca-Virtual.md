@@ -1780,45 +1780,8 @@ Este modelo se basa en la arquitectura típica de Spring Boot + React, con separ
 
 ## 17.2. Diagrama de Componentes (Mermaid)
 
-```mermaid
-flowchart LR
+<img width="714" height="491" alt="Diseño-despliegue" src="https://github.com/user-attachments/assets/04891299-13a6-4cfd-9b5f-a4420da4f233" />
 
-subgraph Frontend [React SPA]
-    A1[Auth Component]
-    A2[Books Component]
-    A3[Users Component]
-    A4[Loans Component]
-    A5[Reader Component]
-    A6[API Service]
-end
-
-subgraph Backend [Spring Boot]
-    B1[Controllers]
-    B2[Services]
-    B3[Repositories]
-    B4[Security JWT]
-    B5[DTOs]
-    B6[Entities]
-end
-
-subgraph Infraestructura
-    C1[(MySQL)]
-    C2[(Storage PDFs)]
-    C3[(Nginx)]
-end
-
-A6 --> B1
-B1 --> B2
-B2 --> B3
-B3 --> C1
-B2 --> C2
-A1 --> A6
-A2 --> A6
-A3 --> A6
-A4 --> A6
-A5 --> A6
-C3 --> A6
-```
 
 ## 17.3. Consideraciones del Modelo de Componentes
 
