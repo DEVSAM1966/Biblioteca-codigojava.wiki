@@ -1804,7 +1804,7 @@ Cada una de estas clases se corresponde con una entidad JPA.
 
 ---
 
-## 19.2. Diagrama de Clases (Mermaid)
+## 19.2. Diagrama de Clases
 
 ```mermaid
 classDiagram
@@ -1866,3 +1866,16 @@ Libro "0..*" --> "0..*" Autor
 Libro "0..*" --> "0..*" Categoria
 Libro "1" --> "0..*" Editorial
 ```
+
+## 19.3. Consideraciones del Modelo de Clases
+
+- Las relaciones **N:N** se gestionan mediante tablas intermedias generadas por JPA.
+
+- Las contraseñas se almacenan cifradas con **BCrypt**.
+
+- ``ArchivoDigital`` no almacena el PDF, solo la ruta segura.
+
+- ``Libro.disponible`` se actualiza automáticamente según los préstamos activos.
+
+- ``Prestamo`` controla fechas y estado para permitir o denegar lectura digital.
+
