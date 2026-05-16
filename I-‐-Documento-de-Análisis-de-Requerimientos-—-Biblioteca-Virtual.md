@@ -1518,7 +1518,7 @@ La base de datos solo guarda:
 
 - Docker  
 - VPS  
-- AWS / Oracle Cloud  
+- AWS / Oracle Cloud / Azure Microsoft
 
 ---
 
@@ -1530,3 +1530,128 @@ La base de datos solo guarda:
 - Separación clara de responsabilidades  
 - Compatibilidad con CI/CD  
 
+
+# 15. Arquitectura Física (Infraestructura y Despliegue)
+
+La arquitectura física define la disposición real de los componentes del sistema en el entorno de ejecución.  
+Incluye servidores, conexiones, puertos, protocolos y servicios auxiliares necesarios para el funcionamiento estable y seguro de la Biblioteca Virtual.
+
+---
+
+## 15.1. Componentes Principales
+
+- **Servidor Web (Nginx/Apache)**  
+  - Aloja el frontend React SPA.  
+  - Actúa como reverse proxy hacia el backend.  
+  - Gestiona certificados SSL (HTTPS).  
+
+- **Servidor de Aplicaciones (Spring Boot)**  
+  - Ejecuta el backend Java.  
+  - Expone la API REST en el puerto 9800.  
+  - Gestiona autenticación y lógica de negocio.  
+
+- **Servidor de Base de Datos (MySQL)**  
+  - Almacena usuarios, libros, préstamos y categorías.  
+  - Solo accesible internamente desde el backend.  
+
+- **Servidor de Archivos (Storage)**  
+  - Guarda los PDFs y portadas de los libros.  
+  - Accesible mediante rutas seguras.  
+
+---
+
+## 15.2. Diagrama Físico (ASCII)
+
+```
++------------------------------------------------------------+
+|                        CLIENTE                             |
+|                 Navegador Web / Móvil                      |
+|  - Accede vía HTTPS                                        |
+|  - Consume API REST                                        |
++------------------------------------------------------------+
+                           |
+                           v
++------------------------------------------------------------+
+|                     SERVIDOR WEB                           |
+|                        NGINX                               |
+|  - Aloja React SPA                                         |
+|  - Reverse Proxy → Backend                                 |
+|  - Certificados SSL (Let's Encrypt)                        |
++------------------------------------------------------------+
+                           |
+                           v
++------------------------------------------------------------+
+|                 SERVIDOR DE APLICACIONES                   |
+|                    Spring Boot (Java 17)                   |
+|  - API REST (Puerto 8080)                                  |
+|  - Seguridad JWT                                           |
+|  - Lógica de negocio                                       |
+|  - Acceso a MySQL                                          |
++------------------------------------------------------------+
+                           |
+                           v
++------------------------------------------------------------+
+|                 SERVIDOR DE BASE DE DATOS                  |
+|                         MySQL 8                            |
+|  - Tablas normalizadas                                     |
+|  - Relaciones N:N, 1:N, 1:1                                |
+|  - Acceso restringido (solo backend)                       |
++------------------------------------------------------------+
+                           |
+                           v
++------------------------------------------------------------+
+|                 SERVIDOR DE ARCHIVOS                       |
+|                      /storage/books/                       |
+|  - PDFs y portadas                                         |
+|  - Acceso controlado                                       |
++------------------------------------------------------------+
+```
+
+---
+
+## 15.3. Puertos y Protocolos
+
+| Servicio | Puerto | Protocolo | Descripción |
+|-----------|---------|------------|--------------|
+| Frontend (Nginx) | 443 | HTTPS | Acceso seguro al sitio |
+| Backend (Spring Boot) | 8080 | HTTP/HTTPS | API REST |
+| Base de Datos (MySQL) | 3306 | TCP | Conexión interna |
+| SSH (Administración) | 22 | TCP | Acceso remoto seguro |
+
+---
+
+## 15.4. Seguridad y Aislamiento
+
+- Cada servidor debe ejecutarse en contenedores o máquinas separadas.  
+- Comunicación interna mediante red privada.  
+- Firewall configurado para permitir solo puertos necesarios.  
+- Copias de seguridad automáticas del servidor MySQL y del almacenamiento.  
+- Monitoreo con herramientas como **Grafana**, **Prometheus** o **UptimeRobot**.
+
+---
+
+## 15.5. Escenarios de Despliegue
+
+### Opción A: VPS (Despliegue clásico)
+- Nginx + Spring Boot + MySQL en una misma máquina.
+- Ideal para proyectos medianos.
+
+### Opción B: Docker Compose
+- Contenedores independientes para cada servicio.
+- Facilita mantenimiento y escalabilidad.
+
+### Opción C: Cloud (AWS / Oracle)
+- Servicios distribuidos:
+  - EC2 → Backend
+  - RDS → Base de datos
+  - S3 → Archivos
+  - CloudFront → Frontend
+
+---
+
+## 15.6. Objetivos de la Arquitectura Física
+
+- Asegurar disponibilidad y rendimiento.  
+- Facilitar mantenimiento y actualizaciones.  
+- Garantizar seguridad y aislamiento de datos.  
+- Permitir escalabilidad futura sin rediseño.  
