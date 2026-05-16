@@ -1074,19 +1074,19 @@ Estos diagramas complementan la descripción textual de los casos de uso present
 ## 10.1. Diagrama General de Casos de Uso
 
 Representa la visión global del sistema, mostrando los actores principales y sus interacciones con las funcionalidades clave.
-
+```
 Usuario
-   |-- Iniciar Sesión
-   |-- Registrarse
-   |-- Buscar Libros
-   |-- Ver Detalle del Libro
-   |-- Solicitar Préstamo
-   |-- Leer Libro Digital
-   |-- Consultar Histórico
-
-
+|-- Iniciar Sesión
+|-- Registrarse
+|-- Buscar Libros
+|-- Ver Detalle del Libro
+|-- Solicitar Préstamo
+|-- Leer Libro Digital
+|-- Consultar Histórico
+```
+```
 Administrador
-   |-- Gestionar Libros
-   |-- Gestionar Usuarios
-   |-- Gestionar Préstamos
-
+|-- Gestionar Libros
+|-- Gestionar Usuarios
+|-- Gestionar Préstamos
+```
