@@ -1751,7 +1751,7 @@ Este modelo se basa en la arquitectura típica de Spring Boot + React, con separ
 
 ---
 
-## 17.2. Diagrama de Componentes (Mermaid)
+## 17.2. Diagrama de Componentes
 
 <img width="714" height="491" alt="Diseño-despliegue" src="https://github.com/user-attachments/assets/04891299-13a6-4cfd-9b5f-a4420da4f233" />
 
@@ -1878,4 +1878,280 @@ Libro "1" --> "0..*" Editorial
 - ``Libro.disponible`` se actualiza automáticamente según los préstamos activos.
 
 - ``Prestamo`` controla fechas y estado para permitir o denegar lectura digital.
+
+
+# 20. Modelo de Estados
+
+El modelo de estados describe cómo cambia un objeto del sistema a lo largo del tiempo en función de eventos o acciones del usuario.  
+En la Biblioteca Virtual, los elementos con comportamiento dinámico más relevante son:
+
+- El **Préstamo**
+- El **Libro**
+- El **Usuario** (en términos de sesión)
+- El **Archivo Digital** (acceso permitido o denegado)
+
+A continuación se presentan los diagramas de estados más importantes.
+
+---
+
+## 20.1. Estado del Préstamo
+
+El préstamo es el elemento con más transiciones.  
+Sus estados dependen de la disponibilidad del libro y del tiempo.
+
+### Diagrama de Estados 
+
+```mermaid
+stateDiagram-v2
+    [*] --> Solicitado
+    Solicitado --> Activo : Aprobado
+    Activo --> Expirado : Fecha fin alcanzada
+    Activo --> Devuelto : Usuario devuelve
+    Expirado --> Cerrado
+    Devuelto --> Cerrado
+```
+
+---
+
+## 20.2. Estado del Libro
+
+El libro cambia de estado según su disponibilidad y los préstamos asociados.
+
+### Diagrama de Estados
+```mermaid
+stateDiagram-v2
+    Disponible --> Prestado : Préstamo activo
+    Prestado --> Disponible : Préstamo devuelto
+    Prestado --> Disponible : Préstamo expirado
+```
+
+---
+
+## 20.3. Estado de la Sesión del Usuario
+
+Representa el ciclo de autenticación.
+
+### Diagrama de Estados
+```mermaid
+stateDiagram-v2
+    [*] --> NoAutenticado
+    NoAutenticado --> Autenticado : Login correcto
+    Autenticado --> NoAutenticado : Logout
+    Autenticado --> NoAutenticado : Token expirado
+```
+
+---
+
+## 20.4. Estado del Archivo Digital (Acceso)
+
+El archivo digital no cambia físicamente, pero su acceso sí depende del préstamo.
+
+### Diagrama de Estados
+```mermaid
+stateDiagram-v2
+    Denegado --> Permitido : Préstamo activo
+    Permitido --> Denegado : Préstamo expirado
+    Permitido --> Denegado : Préstamo devuelto
+```
+
+---
+
+## 20.5. Consideraciones del Modelo de Estados
+
+- El préstamo es el único elemento con un ciclo completo de vida.
+
+- El libro solo alterna entre Disponible y Prestado.
+
+- La sesión depende exclusivamente del token JWT.
+
+- El acceso al archivo digital está siempre condicionado por el estado del préstamo.
+
+
+# 21. Reglas de Negocio
+
+Las reglas de negocio definen el comportamiento obligatorio del sistema, independientemente de la interfaz o la tecnología utilizada.  
+Son condiciones lógicas que deben cumplirse siempre para garantizar coherencia, seguridad y funcionamiento correcto.
+
+A continuación se detallan las reglas de negocio principales de la Biblioteca Virtual.
+
+---
+
+## 21.1. Reglas sobre Usuarios
+
+- Un usuario debe registrarse con un **email único**.  
+- El DNI no puede repetirse entre usuarios.  
+- Las contraseñas deben almacenarse **cifradas** (BCrypt).  
+- Un usuario solo puede acceder a funcionalidades según su **rol**:
+  - USER → Acceso básico  
+  - SUPPORT → Gestión parcial  
+  - ADMIN → Gestión total  
+
+---
+
+## 21.2. Reglas sobre Libros
+
+- Un libro solo puede estar en dos estados:
+  - **Disponible**
+  - **Prestado**
+- Un libro no puede prestarse si su estado es *Prestado*.  
+- Un libro puede tener múltiples autores y categorías.  
+- Cada libro debe tener un ISBN único.  
+- El archivo digital asociado debe existir en el storage antes de habilitar la lectura.
+
+---
+
+## 21.3. Reglas sobre Préstamos
+
+- Un usuario solo puede solicitar un préstamo si el libro está **Disponible**.  
+- Un préstamo tiene:
+  - Fecha de inicio  
+  - Fecha de fin  
+  - Estado: Solicitado → Activo → Devuelto/Expirado → Cerrado  
+- Un usuario no puede tener **dos préstamos activos del mismo libro**.  
+- Al activarse un préstamo:
+  - El libro pasa a estado **Prestado**.  
+- Al finalizar o expirar:
+  - El libro vuelve a **Disponible**.  
+
+---
+
+## 21.4. Reglas sobre Lectura Digital
+
+- Solo se permite la lectura si:
+  - El préstamo está **Activo**  
+  - El token JWT es válido  
+- El archivo digital nunca se entrega directamente:
+  - Siempre pasa por el backend  
+  - Se valida el préstamo antes de servir el PDF  
+- El progreso de lectura se guarda periódicamente.
+
+---
+
+## 21.5. Reglas sobre Seguridad
+
+- Toda petición a endpoints protegidos requiere:
+  - Header `Authorization: Bearer <token>`  
+- Los tokens expirados invalidan la sesión automáticamente.  
+- Los roles no pueden modificarse a sí mismos (SUPPORT no puede subirse a ADMIN).  
+- Los ADMIN pueden gestionar usuarios, libros y préstamos.  
+
+---
+
+## 21.6. Reglas sobre Integridad de Datos
+
+- No se permite eliminar un autor, categoría o editorial si está asociado a libros.  
+- No se permite eliminar un libro si tiene préstamos activos.  
+- Los préstamos no pueden modificarse una vez cerrados.  
+- Los archivos digitales deben tener una ruta válida y accesible.
+
+---
+
+## 21.7. Reglas sobre Auditoría
+
+- Toda acción crítica debe registrarse:
+  - Creación de usuarios  
+  - Modificación de roles  
+  - Creación/edición/eliminación de libros  
+  - Activación y cierre de préstamos  
+- Los logs deben incluir:
+  - Usuario que realizó la acción  
+  - Fecha y hora  
+  - Acción realizada  
+
+
+# 22. Reglas de Validación
+
+Las reglas de validación garantizan que los datos ingresados por los usuarios cumplan con los requisitos mínimos de calidad, formato y coherencia antes de ser procesados por el sistema.
+
+Estas validaciones se aplican tanto en el **frontend (React)** como en el **backend (Spring Boot)**, siendo el backend la autoridad final.
+
+---
+
+## 22.1. Validación de Usuarios
+
+- El nombre y apellidos no pueden estar vacíos.  
+- El email debe tener un formato válido (`usuario@dominio.com`).  
+- El email debe ser **único** en la base de datos.  
+- El DNI debe tener un formato válido y ser único.  
+- La contraseña debe cumplir:
+  - Mínimo 8 caracteres  
+  - Al menos una mayúscula  
+  - Al menos una minúscula  
+  - Al menos un número  
+- El rol debe ser uno de:
+  - USER  
+  - SUPPORT  
+  - ADMIN  
+
+---
+
+## 22.2. Validación de Libros
+
+- El título no puede estar vacío.  
+- El ISBN debe tener formato válido (10 o 13 dígitos).  
+- El ISBN debe ser único.  
+- El año debe ser un número válido (entre 1500 y el año actual).  
+- La sinopsis no puede superar los 2000 caracteres.  
+- Debe existir al menos:
+  - Un autor  
+  - Una categoría  
+  - Una editorial  
+
+---
+
+## 22.3. Validación de Préstamos
+
+- El libro debe estar **Disponible**.  
+- El usuario no puede tener un préstamo activo del mismo libro.  
+- La fecha de inicio debe ser la fecha actual o posterior.  
+- La fecha de fin debe ser posterior a la fecha de inicio.  
+- El préstamo no puede modificarse una vez esté en estado:
+  - Devuelto  
+  - Expirado  
+  - Cerrado  
+
+---
+
+## 22.4. Validación de Archivos Digitales
+
+- La ruta del archivo debe existir en el servidor.  
+- El tipo MIME debe ser válido (`application/pdf`).  
+- El archivo no puede superar el tamaño máximo permitido (configurable).  
+- El archivo debe estar asociado a un libro existente.  
+
+---
+
+## 22.5. Validación de Categorías, Autores y Editoriales
+
+- El nombre no puede estar vacío.  
+- El nombre debe ser único dentro de su tabla.  
+- No pueden eliminarse si están asociados a libros.  
+
+---
+
+## 22.6. Validación en el Frontend
+
+El frontend realiza validaciones rápidas para mejorar la experiencia del usuario:
+
+- Campos obligatorios  
+- Formatos básicos (email, ISBN, DNI)  
+- Longitud mínima/máxima  
+- Mensajes de error inmediatos  
+
+👉 Pero **todas las validaciones críticas se revalidan en el backend**.
+
+---
+
+## 22.7. Validación en el Backend
+
+El backend utiliza:
+
+- Anotaciones de Spring Validation (`@NotNull`, `@Email`, `@Size`, etc.)  
+- Validaciones personalizadas para:
+  - ISBN  
+  - DNI  
+  - Unicidad  
+  - Estados del préstamo  
+- Excepciones controladas (`@ControllerAdvice`) para devolver errores claros al frontend.  
+
 
