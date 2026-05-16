@@ -1370,10 +1370,10 @@ Además, se incluyen servicios complementarios como almacenamiento de archivos, 
 +------------------------------------------------------+
 |                      FRONTEND                        |
 |                React SPA (Vite/CRA)                  |
-|  - Gestión de vistas                                  |
-|  - Navegación SPA                                     |
-|  - Consumo de API REST                                |
-|  - Manejo de sesión con JWT                           |
+|  - Gestión de vistas                                 |
+|  - Navegación SPA                                    |
+|  - Consumo de API REST                               |
+|  - Manejo de sesión con JWT                          |
 +------------------------------------------------------+
 
 ⇅  Comunicación vía HTTPS (JSON)
@@ -1381,23 +1381,23 @@ Además, se incluyen servicios complementarios como almacenamiento de archivos, 
 +------------------------------------------------------+
 |                      BACKEND                         |
 |                Spring Boot 3 + Java 17               |
-|  - Controladores REST                                 |
-|  - Servicios y lógica de negocio                      |
-|  - Seguridad (Spring Security + JWT)                  |
-|  - Validación (DTOs)                                  |
-|  - Gestión de préstamos                               |
-|  - Gestión de usuarios                                |
-|  - Gestión de libros                                  |
+|  - Controladores REST                                |
+|  - Servicios y lógica de negocio                     |
+|  - Seguridad (Spring Security + JWT)                 |
+|  - Validación (DTOs)                                 |
+|  - Gestión de préstamos                              |
+|  - Gestión de usuarios                               |
+|  - Gestión de libros                                 |
 +------------------------------------------------------+
 
 ⇅  Acceso mediante JPA/Hibernate
 
 +------------------------------------------------------+
 |                    BASE DE DATOS                     |
-|                        MySQL 8                        |
-|  - Tablas normalizadas                                |
-|  - Relaciones N:N, 1:N, 1:1                           |
-|  - Índices en campos críticos                         |
+|                        MySQL 8                       |
+|  - Tablas normalizadas                               |
+|  - Relaciones N:N, 1:N, 1:1                          |
+|  - Índices en campos críticos                        |
 +------------------------------------------------------+
 ```
 
@@ -1442,11 +1442,12 @@ El sistema utiliza **JWT** para autenticación y autorización.
 ```
 
 Cada petición:
+```
 [Cliente envía Authorization: Bearer <token>]
 → [Filtro JWT valida]
 → [Spring Security autoriza]
 → [Controlador procesa]
-
+```
 
 ### Roles
 
