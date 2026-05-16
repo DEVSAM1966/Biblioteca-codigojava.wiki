@@ -1504,7 +1504,7 @@ La base de datos solo guarda:
             v
 +------------------------+
 |   Spring Boot (JAR)    |
-|   Puerto 9800          |
+|   Puerto 8080          |
 +------------------------+
             |
             v
