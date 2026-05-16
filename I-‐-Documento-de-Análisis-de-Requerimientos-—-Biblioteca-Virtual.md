@@ -1335,3 +1335,197 @@ erDiagram
     LIBRO }o--|| EDITORIAL : publicado_por
 ```
 
+---
+
+## 13.4. Consideraciones del Modelo
+
+- Las contraseñas se almacenan cifradas con BCrypt.
+
+- Las relaciones N:N se gestionan mediante tablas intermedias generadas por JPA.
+
+- Los préstamos incluyen:
+
+   - Fecha de inicio
+
+   - Fecha de fin
+
+
+# 14. Arquitectura del Sistema
+
+La arquitectura del sistema define cómo se organizan los componentes principales de la Biblioteca Virtual, cómo se comunican entre sí y cómo se distribuyen las responsabilidades.  
+El objetivo es garantizar un sistema modular, escalable, mantenible y seguro.
+
+La arquitectura se basa en tres capas principales:
+
+- **Frontend (React SPA)**
+- **Backend (Spring Boot + JWT)**
+- **Base de Datos (MySQL)**
+
+Además, se incluyen servicios complementarios como almacenamiento de archivos, servidor web y mecanismos de seguridad.
+
+---
+
+## 14.1. Arquitectura General (Vista en Capas)
+```
++------------------------------------------------------+
+|                      FRONTEND                        |
+|                React SPA (Vite/CRA)                  |
+|  - Gestión de vistas                                  |
+|  - Navegación SPA                                     |
+|  - Consumo de API REST                                |
+|  - Manejo de sesión con JWT                           |
++------------------------------------------------------+
+
+⇅  Comunicación vía HTTPS (JSON)
+
++------------------------------------------------------+
+|                      BACKEND                         |
+|                Spring Boot 3 + Java 17               |
+|  - Controladores REST                                 |
+|  - Servicios y lógica de negocio                      |
+|  - Seguridad (Spring Security + JWT)                  |
+|  - Validación (DTOs)                                  |
+|  - Gestión de préstamos                               |
+|  - Gestión de usuarios                                |
+|  - Gestión de libros                                  |
++------------------------------------------------------+
+
+⇅  Acceso mediante JPA/Hibernate
+
++------------------------------------------------------+
+|                    BASE DE DATOS                     |
+|                        MySQL 8                        |
+|  - Tablas normalizadas                                |
+|  - Relaciones N:N, 1:N, 1:1                           |
+|  - Índices en campos críticos                         |
++------------------------------------------------------+
+```
+
+---
+
+## 14.2. Arquitectura Lógica del Backend (MVC + Servicios)
+
+El backend sigue una estructura **MVC extendida**, típica de Spring Boot:
+
+```
+Controller  →  Service  →  Repository  →  Database
+```
+
+
+### Componentes
+
+- **Controladores (Controllers)**  
+  Exponen los endpoints REST.
+
+- **Servicios (Services)**  
+  Contienen la lógica de negocio.
+
+- **Repositorios (Repositories)**  
+  Gestionan el acceso a la base de datos mediante JPA.
+
+- **DTOs**  
+  Aíslan el modelo interno del modelo expuesto al cliente.
+
+- **Entidades (Entities)**  
+  Representan las tablas de la base de datos.
+
+---
+
+## 14.3. Arquitectura de Seguridad
+
+El sistema utiliza **JWT** para autenticación y autorización.
+
+### Flujo de seguridad
+
+```
+[Login] → [Validación] → [Generación JWT] → [Cliente almacena token]
+```
+
+Cada petición:
+[Cliente envía Authorization: Bearer <token>]
+→ [Filtro JWT valida]
+→ [Spring Security autoriza]
+→ [Controlador procesa]
+
+
+### Roles
+
+- **USER**: Acceso básico  
+- **SUPPORT**: Gestión parcial  
+- **ADMIN**: Control total  
+
+---
+
+## 14.4. Arquitectura del Frontend (React SPA)
+
+El frontend está organizado en:
+
+- **Páginas (Pages)**
+- **Componentes reutilizables**
+- **Servicios API (axios/fetch)**
+- **Contextos o Redux (si aplica)**
+- **Rutas protegidas**
+
+### Flujo típico
+
+```
+Usuario → SPA → Llama API → Recibe JSON → Renderiza vista
+```
+
+---
+
+## 14.5. Arquitectura de Almacenamiento de Archivos
+
+Los libros digitales (PDF) y portadas (jpeg) se almacenan como **archivos físicos**, no como BLOBs.
+
+```
+/uploads/cover/<isbn>-<nombre-libro>.jpeg
+
+/uploads/file/<isbn>-<nombre-libro>.pdf
+```
+
+La base de datos solo guarda:
+
+- Ruta del archivo  
+- Tipo MIME  
+
+---
+
+## 14.6. Arquitectura de Despliegue
+
+### Entorno recomendado
+```
++------------------------+
+|      NGINX (SSL)       |
+|  Reverse Proxy + SPA   |
++------------------------+
+|
+v
++------------------------+
+|   Spring Boot (JAR)    |
+|   Puerto 8080          |
++------------------------+
+|
+v
++------------------------+
+|       MySQL 8          |
++------------------------+
+```
+
+
+### Alternativas
+
+- Docker  
+- VPS  
+- AWS / Oracle Cloud  
+
+---
+
+## 14.7. Objetivos de la Arquitectura
+
+- Escalabilidad horizontal y vertical  
+- Seguridad robusta  
+- Mantenibilidad a largo plazo  
+- Separación clara de responsabilidades  
+- Compatibilidad con CI/CD  
+
