@@ -1250,3 +1250,88 @@ sequenceDiagram
     F-->>U: Mostrar visor
 ```
 
+
+# 13. Modelo de Datos (ERD)
+
+El modelo entidad–relación (ERD) define la estructura lógica de la base de datos del sistema de Biblioteca Virtual.  
+Incluye las entidades principales, sus atributos y las relaciones entre ellas.
+
+Este modelo está diseñado para ser compatible con MySQL 8 y con JPA/Hibernate en Spring Boot.
+
+---
+
+## 13.1. Entidades Principales
+
+- **Usuario**
+- **Libro**
+- **Autor**
+- **Categoría**
+- **Préstamo**
+- **Editorial**
+- **Histórico de Lectura** (opcional según implementación)
+- **Archivo Digital** (PDF asociado al libro)
+
+---
+
+## 13.2. Diagrama ERD (Mermaid)
+```mermaid
+erDiagram
+
+    USUARIO {
+        int id
+        string nombre
+        string apellidos
+        string dni
+        string email
+        string telefono
+        string direccion
+        string password
+        string rol
+    }
+
+    LIBRO {
+        int id
+        string titulo
+        string isbn
+        int anio
+        string sinopsis
+        boolean disponible
+    }
+
+    AUTOR {
+        int id
+        string nombre
+        string apellidos
+    }
+
+    CATEGORIA {
+        int id
+        string nombre
+    }
+
+    EDITORIAL {
+        int id
+        string nombre
+    }
+
+    PRESTAMO {
+        int id
+        date fecha_inicio
+        date fecha_fin
+        boolean activo
+    }
+
+    ARCHIVO {
+        int id
+        string ruta
+        string tipo
+    }
+
+    USUARIO ||--o{ PRESTAMO : realiza
+    LIBRO ||--o{ PRESTAMO : pertenece
+    LIBRO ||--o{ ARCHIVO : contiene
+    LIBRO }o--o{ AUTOR : escrito_por
+    LIBRO }o--o{ CATEGORIA : clasificado_en
+    LIBRO }o--|| EDITORIAL : publicado_por
+```
+
