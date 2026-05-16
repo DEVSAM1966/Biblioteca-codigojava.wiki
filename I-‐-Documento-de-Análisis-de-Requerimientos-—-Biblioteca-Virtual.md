@@ -1693,34 +1693,7 @@ Este diagrama es clave para entender cómo se ejecuta la Biblioteca Virtual en u
 
 ## 16.2. Diagrama de Despliegue
 
-```mermaid
-deploymentDiagram
-
-node Cliente {
-    component "Navegador Web" as navegador
-}
-
-node "Servidor Web" {
-    component "Nginx\n(Frontend + Reverse Proxy)" as nginx
-}
-
-node "Servidor Backend" {
-    component "Spring Boot\n(API REST + Seguridad JWT)" as backend
-}
-
-node "Servidor BD" {
-    component "MySQL 8" as mysql
-}
-
-node "Servidor Archivos" {
-    component "Storage\n(PDFs y portadas)" as storage
-}
-
-navegador --> nginx : HTTPS
-nginx --> backend : Proxy /api
-backend --> mysql : JDBC
-backend --> storage : Acceso a archivos
-```
+<img width="405" height="389" alt="Diseño-componentes" src="https://github.com/user-attachments/assets/50b75a34-fd6b-492f-bb0b-aaa68734069f" />
 
 ---
 
