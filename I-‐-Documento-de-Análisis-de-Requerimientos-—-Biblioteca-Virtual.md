@@ -1076,17 +1076,140 @@ Estos diagramas complementan la descripción textual de los casos de uso present
 Representa la visión global del sistema, mostrando los actores principales y sus interacciones con las funcionalidades clave.
 ```
 Usuario
-|-- Iniciar Sesión
-|-- Registrarse
-|-- Buscar Libros
-|-- Ver Detalle del Libro
-|-- Solicitar Préstamo
-|-- Leer Libro Digital
-|-- Consultar Histórico
+   |-- Iniciar Sesión
+   |-- Registrarse
+   |-- Buscar Libros
+   |-- Ver Detalle del Libro
+   |-- Solicitar Préstamo
+   |-- Leer Libro Digital
+   |-- Cerrar el préstamo
 ```
 ```
-Administrador
-|-- Gestionar Libros
-|-- Gestionar Usuarios
-|-- Gestionar Préstamos
+Administrador / Soporte
+   |-- Gestionar Libros
+   |-- Gestionar Usuarios
+   |-- Gestionar Préstamos
+   |-- Gestionar Autores
+   |-- Gestionar Editores
+   |-- Gestionar Opiniones
+```
+
+El Administrador tiene la capacidad de realizar el borrado físico de un registro de cualquier tabla de la BD.  Soporte no tiene esa capacidad. 
+
+
+# 11. Diagramas de Actividad
+
+Los diagramas de actividad representan el flujo de acciones dentro de los procesos del sistema.  
+Permiten visualizar cómo se comporta el sistema ante diferentes eventos y cómo se encadenan las operaciones internas.
+
+A continuación se presentan los diagramas de actividad de los procesos más relevantes.
+
+---
+
+## 11.1. Diagrama de Actividad: Iniciar Sesión
+```
+[Introducir credenciales]
+        |
+   [Validar]
+   /        \
+Válido     Inválido
+  |            |
+[Generar JWT] [Error]
+  |
+[Acceso]
+```
+
+---
+
+## 11.2. Diagrama de Actividad: Registrarse
+```
+[Usuario completa formulario]
+               |
+        [Validar datos]
+        /             \
+   Válidos          Inválidos
+      |                 |
+[Crear usuario]     [Mostrar errores]
+      |
+[Asignar rol USER]
+      |
+[Redirigir al login]
+```
+
+---
+
+## 11.3. Diagrama de Actividad: Solicitar Préstamo
+```
+[Solicitar préstamo]
+        |
+[Verificar disponibilidad]
+   /              \
+Disponible     No disponible
+    |                |
+[Registrar]      [Error]
+    |
+[Permitir lectura]
+```
+
+---
+
+## 11.4. Diagrama de Actividad: Leer Libro Digital
+```
+[Usuario abre libro]
+          |
+ [Verificar préstamo]
+      /           \
+  Válido        No válido
+     |             |
+[Cargar visor]   [Denegar acceso]
+     |
+[Mostrar contenido]
+     |
+[Guardar progreso]
+```
+
+---
+
+## 11.5. Diagrama de Actividad: Gestión de Libros (SUPPORT / ADMIN)
+```
+[Admin selecciona acción]
+          |
+      {Acción}
+   /      |       \
+Crear   Editar   Eliminar
+  |        |         |
+[Formulario] [Formulario] [Confirmación]
+  |        |         |
+[Guardar libro]   [Eliminar libro]
+```
+
+SUPPORT no puede eliminar físicamente un registro de cualquier tabla.
+
+
+# 12. Diagramas de Secuencia
+
+Los diagramas de secuencia representan la interacción entre los distintos componentes del sistema a lo largo del tiempo.  
+Permiten visualizar cómo se comunican el usuario, el frontend, el backend y la base de datos durante la ejecución de un proceso.
+
+A continuación se presentan los diagramas de secuencia de los procesos más relevantes.
+
+---
+
+## 12.1. Diagrama de Secuencia: Iniciar Sesión
+
+### Versión Mermaid
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant F as Frontend
+    participant B as Backend
+    participant DB as Base de Datos
+
+    U->>F: Introduce credenciales
+    F->>B: POST /login
+    B->>DB: Validar usuario
+    DB-->>B: Usuario válido
+    B-->>F: Token JWT
+    F-->>U: Acceso concedido
 ```
