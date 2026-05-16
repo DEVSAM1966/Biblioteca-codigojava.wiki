@@ -1547,7 +1547,7 @@ Incluye servidores, conexiones, puertos, protocolos y servicios auxiliares neces
 
 - **Servidor de Aplicaciones (Spring Boot)**  
   - Ejecuta el backend Java.  
-  - Expone la API REST en el puerto 9800.  
+  - Expone la API REST en el puerto 8080.  
   - Gestiona autenticación y lógica de negocio.  
 
 - **Servidor de Base de Datos (MySQL)**  
@@ -1655,3 +1655,191 @@ Incluye servidores, conexiones, puertos, protocolos y servicios auxiliares neces
 - Facilitar mantenimiento y actualizaciones.  
 - Garantizar seguridad y aislamiento de datos.  
 - Permitir escalabilidad futura sin rediseño.  
+
+
+# 16. Diagrama de Despliegue (Deployment Diagram)
+
+El diagrama de despliegue representa cómo se distribuyen físicamente los componentes del sistema en los distintos nodos de infraestructura.  
+Permite visualizar servidores, contenedores, conexiones, protocolos y responsabilidades de cada elemento.
+
+Este diagrama es clave para entender cómo se ejecuta la Biblioteca Virtual en un entorno real.
+
+---
+
+## 16.1. Componentes del Despliegue
+
+- **Cliente (Navegador Web / Móvil)**  
+  Ejecuta la interfaz React SPA.
+
+- **Servidor Web (Nginx)**  
+  - Sirve el frontend.  
+  - Actúa como reverse proxy hacia el backend.  
+  - Gestiona HTTPS.
+
+- **Servidor de Aplicaciones (Spring Boot)**  
+  - Expone la API REST.  
+  - Gestiona autenticación JWT.  
+  - Ejecuta la lógica de negocio.
+
+- **Servidor de Base de Datos (MySQL)**  
+  - Almacena datos persistentes.  
+  - Solo accesible desde el backend.
+
+- **Servidor de Archivos (Storage)**  
+  - Guarda PDFs y portadas.  
+  - Acceso controlado.
+
+---
+
+## 16.2. Diagrama de Despliegue
+
+```mermaid
+deploymentDiagram
+
+node Cliente {
+    component "Navegador Web" as navegador
+}
+
+node "Servidor Web" {
+    component "Nginx\n(Frontend + Reverse Proxy)" as nginx
+}
+
+node "Servidor Backend" {
+    component "Spring Boot\n(API REST + Seguridad JWT)" as backend
+}
+
+node "Servidor BD" {
+    component "MySQL 8" as mysql
+}
+
+node "Servidor Archivos" {
+    component "Storage\n(PDFs y portadas)" as storage
+}
+
+navegador --> nginx : HTTPS
+nginx --> backend : Proxy /api
+backend --> mysql : JDBC
+backend --> storage : Acceso a archivos
+```
+
+---
+
+## 16.3. Consideraciones del Despliegue
+
+- El backend y MySQL deben comunicarse por red privada, nunca expuestos a internet.
+
+- Nginx es el único punto público accesible.
+
+- El almacenamiento de archivos debe estar protegido por permisos estrictos.
+
+- El backend valida JWT antes de permitir acceso a PDFs.
+
+- Ideal para entornos:
+
+   - VPS
+
+   - Docker Compose
+
+   - AWS / Oracle Cloud / Azure Microsoft
+
+
+# 17. Modelo de Componentes
+
+El modelo de componentes describe cómo se organiza internamente el sistema en módulos lógicos y cómo interactúan entre sí.  
+Cada componente representa una parte funcional del sistema, encapsulando responsabilidades y facilitando la mantenibilidad.
+
+Este modelo se basa en la arquitectura típica de Spring Boot + React, con separación clara entre frontend, backend y servicios externos.
+
+---
+
+## 17.1. Componentes Principales
+
+### Frontend (React SPA)
+- Componente de Autenticación
+- Componente de Gestión de Libros
+- Componente de Gestión de Usuarios
+- Componente de Préstamos
+- Componente de Lectura Digital
+- Servicio API (axios)
+
+### Backend (Spring Boot)
+- Controladores REST
+- Servicios (Business Logic)
+- Repositorios (JPA)
+- Seguridad (JWT + filtros)
+- DTOs
+- Entidades
+- Mappers
+
+### Infraestructura
+- MySQL
+- Servidor de Archivos
+- Nginx (Reverse Proxy)
+
+---
+
+## 17.2. Diagrama de Componentes (Mermaid)
+
+```mermaid
+flowchart LR
+
+subgraph Frontend [React SPA]
+    A1[Auth Component]
+    A2[Books Component]
+    A3[Users Component]
+    A4[Loans Component]
+    A5[Reader Component]
+    A6[API Service]
+end
+
+subgraph Backend [Spring Boot]
+    B1[Controllers]
+    B2[Services]
+    B3[Repositories]
+    B4[Security JWT]
+    B5[DTOs]
+    B6[Entities]
+end
+
+subgraph Infraestructura
+    C1[(MySQL)]
+    C2[(Storage PDFs)]
+    C3[(Nginx)]
+end
+
+A6 --> B1
+B1 --> B2
+B2 --> B3
+B3 --> C1
+B2 --> C2
+A1 --> A6
+A2 --> A6
+A3 --> A6
+A4 --> A6
+A5 --> A6
+C3 --> A6
+```
+
+## 17.3. Consideraciones del Modelo de Componentes
+
+- Cada componente del frontend consume la API mediante un servicio centralizado.
+
+- El backend mantiene una separación estricta entre:
+
+     - Controladores
+
+     - Servicios
+
+     - Repositorios
+
+     - Seguridad
+
+     - DTOs / Dataholders
+
+     - Entidades
+
+- Los componentes de infraestructura están aislados y solo accesibles por el backend.
+
+- El lector digital se comunica únicamente con el backend, nunca directamente con el storage.
+
+- Nginx actúa como punto de entrada único al sistema.
