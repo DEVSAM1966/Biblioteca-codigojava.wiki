@@ -1196,9 +1196,6 @@ A continuación se presentan los diagramas de secuencia de los procesos más rel
 ---
 
 ## 12.1. Diagrama de Secuencia: Iniciar Sesión
-
-### Versión Mermaid
-
 ```mermaid
 sequenceDiagram
     actor U as Usuario
@@ -1213,3 +1210,43 @@ sequenceDiagram
     B-->>F: Token JWT
     F-->>U: Acceso concedido
 ```
+
+---
+
+## 12.2. Diagrama de Secuencia: Solicitar Préstamo
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant F as Frontend
+    participant B as Backend
+    participant DB as Base de Datos
+
+    U->>F: Solicitar préstamo
+    F->>B: POST /prestamos
+    B->>DB: Verificar disponibilidad
+    DB-->>B: Disponible
+    B->>DB: Registrar préstamo
+    DB-->>B: Confirmación
+    B-->>F: Préstamo aprobado
+    F-->>U: Acceso al libro
+```
+
+---
+
+## 12.3. Diagrama de Secuencia: Leer Libro Digital
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant F as Frontend
+    participant B as Backend
+    participant FS as File Server
+
+    U->>F: Abrir libro
+    F->>B: GET /lectura/{id}
+    B->>B: Validar préstamo
+    B->>FS: Solicitar archivo PDF
+    FS-->>B: PDF
+    B-->>F: Archivo autorizado
+    F-->>U: Mostrar visor
+```
+
