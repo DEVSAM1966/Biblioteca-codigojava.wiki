@@ -1806,3 +1806,90 @@ Este modelo se basa en la arquitectura típica de Spring Boot + React, con separ
 - El lector digital se comunica únicamente con el backend, nunca directamente con el storage.
 
 - Nginx actúa como punto de entrada único al sistema.
+
+
+# 19. Modelo de Clases
+
+El modelo de clases representa la estructura interna del sistema a nivel de objetos.  
+Define atributos, métodos y relaciones entre las clases principales del dominio de la Biblioteca Virtual.
+
+Este modelo está alineado con la implementación en Spring Boot y con el modelo de datos definido en la Sección 13.
+
+---
+
+## 19.1. Clases Principales del Dominio
+
+- **Usuario**
+- **Libro**
+- **Autor**
+- **Categoría**
+- **Editorial**
+- **Préstamo**
+- **ArchivoDigital**
+
+Cada una de estas clases se corresponde con una entidad JPA.
+
+---
+
+## 19.2. Diagrama de Clases (Mermaid)
+
+```mermaid
+classDiagram
+
+class Usuario {
+    +int id
+    +String nombre
+    +String apellidos
+    +String dni
+    +String email
+    +String telefono
+    +String direccion
+    +String password
+    +String rol
+}
+
+class Libro {
+    +int id
+    +String titulo
+    +String isbn
+    +int anio
+    +String sinopsis
+    +boolean disponible
+}
+
+class Autor {
+    +int id
+    +String nombre
+    +String apellidos
+}
+
+class Categoria {
+    +int id
+    +String nombre
+}
+
+class Editorial {
+    +int id
+    +String nombre
+}
+
+class Prestamo {
+    +int id
+    +Date fechaInicio
+    +Date fechaFin
+    +boolean activo
+}
+
+class ArchivoDigital {
+    +int id
+    +String ruta
+    +String tipo
+}
+
+Usuario "1" --> "0..*" Prestamo
+Libro "1" --> "0..*" Prestamo
+Libro "1" --> "0..*" ArchivoDigital
+Libro "0..*" --> "0..*" Autor
+Libro "0..*" --> "0..*" Categoria
+Libro "1" --> "0..*" Editorial
+```
