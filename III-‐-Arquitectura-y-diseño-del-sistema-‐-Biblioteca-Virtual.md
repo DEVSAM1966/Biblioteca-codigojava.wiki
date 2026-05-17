@@ -2834,15 +2834,165 @@ No forman parte del cuerpo principal del documento, pero sirven como referencia 
 /src
 ├── main
 │   ├── java/com/biblioteca
+│   │   ├── config
 │   │   ├── controllers
 │   │   ├── services
 │   │   ├── repositories
 │   │   ├── entities
+│   │   ├── dataholders
 │   │   ├── dtos
+│   │   ├── mappers
 │   │   ├── security
+│   │   ├── validators
+│   │   ├── parsers
+│   │   ├── wrappers
 │   │   └── exceptions
 │   └── resources
 │       ├── application.properties
 │       └── static/
 └── test
 ```
+
+---
+
+## 24.3. Scripts de Administración del Servidor
+
+### Reiniciar backend:
+
+```bash
+systemctl restart biblioteca.service
+```
+
+### Ver logs:
+
+```bash
+journalctl -u biblioteca.service -f
+```
+
+### Renovar certificados SSL:
+
+```bash
+certbot renew
+```
+
+---
+
+## 34.4. Configuración de Nginx (Ejemplo)
+
+```bash
+server {
+   listen 80;
+   server_name biblioteca.com;
+   return 301 https://$host$request_uri;
+}
+
+server {
+   listen 443 ssl;
+   server_name biblioteca.com;
+
+   ssl_certificate /etc/letsencrypt/live/biblioteca.com/fullchain.pem;
+   ssl_certificate_key /etc/letsencrypt/live/biblioteca.com/privkey.pem;
+
+   location / {
+      root /var/www/biblioteca;
+      try_files $uri /index.html;
+   }
+
+   location /api/ {
+      proxy_pass http://localhost:8080/;
+   }
+}
+```
+
+---
+
+## 34.5. Ejemplo de Archivo `.env` (Backend)
+
+```bash
+DB_USER=biblioteca
+DB_PASSWORD=********
+JWT_SECRET=***************
+```
+
+*(Nunca subir este archivo al repositorio.)*
+
+---
+
+## 34.6. Diccionario de Estados del Préstamo
+
+| Estado      | Descripción |
+|-------------|-------------|
+| Solicitado  | El usuario ha pedido el préstamo |
+| Activo      | El préstamo está en curso |
+| Devuelto    | El usuario ha devuelto el libro |
+| Expirado    | El préstamo superó la fecha límite |
+
+---
+
+## 34.7. Diagramas Exportados
+
+Incluye:
+
+- Diagrama ERD  
+- Diagrama de clases  
+- Diagrama de componentes  
+- Diagrama de paquetes  
+- Diagrama de despliegue  
+- Diagramas de actividad y secuencia  
+
+*(Se adjuntan como imágenes o PDFs en la entrega final.)*
+
+---
+
+## 34.8. Convenciones de Código
+
+- Nombres de clases en **PascalCase**  
+- Nombres de variables y métodos en **camelCase**  
+- Endpoints en **kebab-case**  
+- DTOs terminan en `InDto` y `OutDto`  
+- Servicios terminan en `Service`  
+- Repositorios terminan en `Repository`  
+
+---
+
+## 34.9. Convenciones de Commits (Git)
+
+- `feat:` nueva funcionalidad  
+- `fix:` corrección de errores  
+- `docs:` documentación  
+- `refactor:` mejora interna sin cambiar funcionalidad  
+- `test:` pruebas  
+- `chore:` tareas menores  
+
+---
+
+## 34.10. Información de Contacto del Equipo
+
+- CODE-CAFE Development Team  
+- Responsable técnico: Sebastián  
+- Repositorio: (privado / interno)  
+- Documentación: Wiki del proyecto  
+
+---
+
+# 34.11. Cierre del Documento
+
+Este documento constituye la **referencia completa** del sistema de Biblioteca Virtual, abarcando:
+
+- Requerimientos  
+- Arquitectura  
+- Diseño  
+- Seguridad  
+- Despliegue  
+- Operación  
+- Mantenimiento  
+
+Su propósito es garantizar que el sistema pueda evolucionar, mantenerse y auditarse con claridad y eficiencia.
+
+---
+
+🖖 Larga vida y prosperidad en el desarrollo del proyecto. (Actualizado el 17/05/2026)
+
+
+
+
