@@ -115,7 +115,7 @@ Incluye especificaciones de hardware, software, dependencias y configuraciones n
 
 ### Requisitos
 - Puerto abierto para backend: **8080** (o configurado)
-- Puerto para frontend: **3000** (desarrollo)
+- Puerto para frontend: **5173** (desarrollo)
 - Puerto MySQL: **3306**
 - HTTPS obligatorio en producción
 - Firewall configurado para permitir solo:
@@ -856,7 +856,7 @@ Incluye servidores, conexiones, puertos, protocolos y servicios auxiliares neces
                            v
 +------------------------------------------------------------+
 |                 SERVIDOR DE ARCHIVOS                       |
-|                      /storage/books/                       |
+|                      /uploads/                             |
 |  - PDFs y portadas                                         |
 |  - Acceso controlado                                       |
 +------------------------------------------------------------+
@@ -1408,4 +1408,294 @@ El backend utiliza:
   - Unicidad  
   - Estados del préstamo  
 - Excepciones controladas (`@ControllerAdvice`) para devolver errores claros al frontend.  
+
+
+# 16. Reglas de Seguridad
+
+Las reglas de seguridad definen los mecanismos obligatorios que protegen la información, los usuarios y los recursos del sistema de Biblioteca Virtual.  
+Estas reglas se aplican tanto en el backend (Spring Boot) como en el frontend (React), y garantizan confidencialidad, integridad y disponibilidad.
+
+---
+
+## 16.1. Seguridad de Autenticación
+
+- El sistema utiliza **JWT (JSON Web Tokens)** como mecanismo de autenticación.  
+- El token debe enviarse en cada petición protegida mediante el header:
+  - `Authorization: Bearer <token>`  
+- Los tokens tienen una **fecha de expiración** obligatoria.  
+- No se permite el uso de tokens sin firma o manipulados.  
+- El login solo se realiza mediante:
+  - Email  
+  - Contraseña cifrada  
+
+---
+
+## 16.2. Seguridad de Autorización (Roles)
+
+El sistema define tres roles:
+
+- **USER** → Acceso básico  
+- **SUPPORT** → Gestión parcial  
+- **ADMIN** → Gestión total  
+
+Reglas:
+
+- Un usuario no puede modificar su propio rol.  
+- SUPPORT no puede ascender a ADMIN.  
+- Solo ADMIN puede:
+  - Crear, editar o eliminar usuarios  
+  - Gestionar libros  
+  - Gestionar préstamos  
+- Las rutas protegidas del frontend verifican el rol antes de permitir acceso.  
+
+---
+
+## 16.3. Seguridad de Contraseñas
+
+- Las contraseñas se almacenan usando **BCrypt**.  
+- No se permite almacenar contraseñas en texto plano.  
+- La contraseña debe cumplir:
+  - Mínimo 8 caracteres  
+  - Una mayúscula  
+  - Una minúscula  
+  - Un número  
+- El backend valida la contraseña antes de generar el token.  
+
+---
+
+## 16.4. Seguridad en la Comunicación
+
+- Toda comunicación entre cliente y servidor debe realizarse mediante **HTTPS**.  
+- El certificado SSL es gestionado por Nginx (Let’s Encrypt).  
+- No se permite tráfico HTTP sin cifrar.  
+
+---
+
+## 16.5. Seguridad en el Acceso a Archivos Digitales
+
+- Los PDFs **no se exponen directamente** desde el servidor.  
+- El acceso siempre pasa por el backend, que valida:
+  - Token JWT  
+  - Estado del préstamo  
+- Las rutas de los archivos no son públicas.  
+- Los archivos se almacenan en un directorio protegido del servidor.  
+
+---
+
+## 16.6. Seguridad en la Base de Datos
+
+- El usuario de MySQL tiene permisos mínimos necesarios.  
+- No se permite acceso remoto a la base de datos.  
+- Las tablas sensibles (usuarios, préstamos) tienen índices para evitar ataques de fuerza bruta.  
+- Las consultas se realizan mediante JPA para evitar SQL Injection.  
+
+---
+
+## 16.7. Seguridad en el Backend
+
+- Se utilizan filtros de Spring Security para:
+  - Validar tokens  
+  - Proteger rutas  
+  - Registrar intentos no autorizados  
+- Se implementa un `ControllerAdvice` para manejar errores sin exponer información interna.  
+- No se devuelven trazas de error al cliente.  
+
+---
+
+## 16.8. Seguridad en el Frontend
+
+- El token se almacena únicamente en **localStorage** o **sessionStorage**, nunca en cookies sin protección.  
+- Las rutas protegidas verifican el rol antes de renderizar.  
+- No se exponen claves ni configuraciones sensibles en el código.  
+
+---
+
+## 16.9. Seguridad Operacional
+
+- Copias de seguridad automáticas de la base de datos.  
+- Logs de auditoría para acciones críticas.  
+- Firewall configurado para permitir solo puertos necesarios.  
+- Actualizaciones periódicas de dependencias.  
+
+
+
+
+# 17. Casos de Uso Detallados
+
+Los casos de uso detallados describen, paso a paso, cómo interactúan los actores con el sistema para lograr objetivos específicos.  
+Cada caso de uso incluye: actor, precondiciones, flujo principal, flujos alternativos y postcondiciones.
+
+A continuación se presentan los casos de uso más relevantes del sistema de Biblioteca Virtual.
+
+---
+
+## 17.1. CU-01: Iniciar Sesión
+
+**Actor:** Usuario registrado  
+**Precondiciones:**  
+- El usuario debe existir en el sistema.  
+- Debe tener una contraseña válida.  
+
+**Flujo principal:**  
+1. El usuario introduce email y contraseña.  
+2. El sistema valida las credenciales.  
+3. El sistema genera un token JWT.  
+4. El usuario accede al panel correspondiente a su rol.
+
+**Flujos alternativos:**  
+- A1: Credenciales incorrectas → Se muestra mensaje de error.  
+- A2: Usuario bloqueado → Acceso denegado.  
+
+**Postcondiciones:**  
+- El usuario queda autenticado mediante JWT.
+
+---
+
+## 17.2. CU-02: Registrar Usuario
+
+**Actor:** Administrador  
+**Precondiciones:**  
+- El email y DNI no deben existir previamente.  
+
+**Flujo principal:**  
+1. El administrador introduce los datos del nuevo usuario.  
+2. El sistema valida los campos.  
+3. El sistema cifra la contraseña.  
+4. El sistema guarda el usuario en la base de datos.
+
+**Flujos alternativos:**  
+- A1: Email duplicado → Error.  
+- A2: DNI duplicado → Error.  
+
+**Postcondiciones:**  
+- El usuario queda registrado y puede iniciar sesión.
+
+---
+
+## 17.3. CU-03: Consultar Catálogo de Libros
+
+**Actor:** Usuario  
+**Precondiciones:** Ninguna.  
+
+**Flujo principal:**  
+1. El usuario accede al catálogo.  
+2. El sistema muestra la lista de libros.  
+3. El usuario puede filtrar por título, autor, categoría o editorial.  
+
+**Postcondiciones:**  
+- Ninguna (consulta informativa).
+
+---
+
+## 17.4. CU-04: Solicitar Préstamo
+
+**Actor:** Usuario  
+**Precondiciones:**  
+- El libro debe estar disponible.  
+- El usuario no debe tener un préstamo activo del mismo libro.  
+
+**Flujo principal:**  
+1. El usuario selecciona un libro.  
+2. El sistema verifica disponibilidad.  
+3. El usuario confirma la solicitud.  
+4. El sistema crea el préstamo en estado *Solicitado*.  
+5. El administrador o el sistema lo activa.
+
+**Flujos alternativos:**  
+- A1: Libro no disponible → Error.  
+- A2: Usuario ya tiene préstamo activo → Error.  
+
+**Postcondiciones:**  
+- El préstamo queda registrado.
+
+---
+
+## 17.5. CU-05: Leer Libro Digital
+
+**Actor:** Usuario  
+**Precondiciones:**  
+- Debe existir un préstamo activo del libro.  
+- El token JWT debe ser válido.  
+
+**Flujo principal:**  
+1. El usuario accede al lector digital.  
+2. El backend valida el préstamo.  
+3. El backend sirve el PDF.  
+4. El usuario lee el libro.  
+
+**Flujos alternativos:**  
+- A1: Préstamo expirado → Acceso denegado.  
+- A2: Token inválido → Requiere iniciar sesión.  
+
+**Postcondiciones:**  
+- Se registra el progreso de lectura.
+
+---
+
+## 17.6. CU-06: Registrar Devolución
+
+**Actor:** Usuario o Administrador  
+**Precondiciones:**  
+- Debe existir un préstamo activo.  
+
+**Flujo principal:**  
+1. El usuario o admin marca el préstamo como devuelto.  
+2. El sistema cambia el estado a *Devuelto*.  
+3. El libro vuelve a estado *Disponible*.  
+
+**Postcondiciones:**  
+- El préstamo queda cerrado.  
+
+---
+
+## 17.7. CU-07: Gestionar Libros (CRUD)
+
+**Actor:** Administrador  
+**Precondiciones:**  
+- El usuario debe tener rol ADMIN.  
+
+**Flujo principal:**  
+1. El administrador crea, edita o elimina un libro.  
+2. El sistema valida los datos.  
+3. El sistema actualiza la base de datos.  
+
+**Flujos alternativos:**  
+- A1: Intento de eliminar libro con préstamos activos → Error.  
+
+**Postcondiciones:**  
+- El catálogo queda actualizado.
+
+---
+
+## 17.8. CU-08: Gestionar Usuarios (CRUD)
+
+**Actor:** Administrador  
+**Precondiciones:**  
+- El usuario debe tener rol ADMIN.  
+
+**Flujo principal:**  
+1. El administrador accede a la gestión de usuarios.  
+2. Puede crear, editar o eliminar usuarios.  
+3. El sistema valida los datos.  
+
+**Flujos alternativos:**  
+- A1: Intento de modificar rol propio → Denegado.  
+
+**Postcondiciones:**  
+- La lista de usuarios queda actualizada.
+
+---
+
+## 17.9. CU-09: Gestionar Préstamos
+
+**Actor:** Administrador  
+**Precondiciones:** Ninguna.  
+
+**Flujo principal:**  
+1. El administrador accede al panel de préstamos.  
+2. Puede activar, cerrar o revisar préstamos.  
+3. El sistema actualiza estados y disponibilidad.  
+
+**Postcondiciones:**  
+- El estado del préstamo se actualiza correctamente.
 
