@@ -2822,14 +2822,14 @@ Servidor virtual utilizado para alojar el sistema en producción.
 Conjunto de reglas que verifican que los datos ingresados por el usuario cumplen los requisitos del sistema.
 
 
-# 34. Anexos
+# 24. Anexos
 
 Los anexos incluyen material complementario que amplía, respalda o detalla aspectos técnicos del sistema de Biblioteca Virtual.  
 No forman parte del cuerpo principal del documento, pero sirven como referencia para desarrolladores, auditores, administradores del sistema y futuros mantenedores.
 
 ---
 
-## 34.1. Estructura del Proyecto Backend (Spring Boot)
+## 24.1. Estructura del Proyecto Backend (Spring Boot)
 ```bash
 /src
 ├── main
@@ -2877,7 +2877,7 @@ certbot renew
 
 ---
 
-## 34.4. Configuración de Nginx (Ejemplo)
+## 24.4. Configuración de Nginx (Ejemplo)
 
 ```bash
 server {
@@ -2906,7 +2906,7 @@ server {
 
 ---
 
-## 34.5. Ejemplo de Archivo `.env` (Backend)
+## 24.5. Ejemplo de Archivo `.env` (Backend)
 
 ```bash
 DB_USER=biblioteca
@@ -2918,7 +2918,7 @@ JWT_SECRET=***************
 
 ---
 
-## 34.6. Diccionario de Estados del Préstamo
+## 24.6. Diccionario de Estados del Préstamo
 
 | Estado      | Descripción |
 |-------------|-------------|
@@ -2929,7 +2929,7 @@ JWT_SECRET=***************
 
 ---
 
-## 34.7. Diagramas Exportados
+## 24.7. Diagramas Exportados
 
 Incluye:
 
@@ -2944,7 +2944,7 @@ Incluye:
 
 ---
 
-## 34.8. Convenciones de Código
+## 24.8. Convenciones de Código
 
 - Nombres de clases en **PascalCase**  
 - Nombres de variables y métodos en **camelCase**  
@@ -2955,7 +2955,7 @@ Incluye:
 
 ---
 
-## 34.9. Convenciones de Commits (Git)
+## 24.9. Convenciones de Commits (Git)
 
 - `feat:` nueva funcionalidad  
 - `fix:` corrección de errores  
@@ -2966,7 +2966,7 @@ Incluye:
 
 ---
 
-## 34.10. Información de Contacto del Equipo
+## 24.10. Información de Contacto del Equipo
 
 - CODE-CAFE Development Team  
 - Responsable técnico: Sebastián  
@@ -2975,7 +2975,7 @@ Incluye:
 
 ---
 
-# 34.11. Cierre del Documento
+# 24.11. Cierre del Documento
 
 Este documento constituye la **referencia completa** del sistema de Biblioteca Virtual, abarcando:
 
