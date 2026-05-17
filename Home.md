@@ -3,14 +3,14 @@
 **Arquitectura • Diseño • Requerimientos • Seguridad • Despliegue**
 
 ---
-
+```bash
 ██████╗ ██╗██████╗ ██╗     ██╗████████╗███████╗██████╗  █████╗
 ██╔══██╗██║██╔══██╗██║     ██║╚══██╔══╝██╔════╝██╔══██╗██╔══██╗
 ██████╔╝██║██████╔╝██║     ██║   ██║   █████╗  ██████╔╝███████║
 ██╔══██╗██║██╔══██╗██║     ██║   ██║   ██╔══╝  ██╔══██╗██╔══██║
 ██████╔╝██║██║  ██║███████╗██║   ██║   ███████╗██║  ██║██║  ██║
 ╚═════╝ ╚═╝╚═╝  ╚═╝╚══════╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝
-
+``
 
 ---
 
@@ -90,18 +90,5 @@ Colaboradores: Eze, Mabel
 Documentación: Wiki oficial del proyecto  
 
 ---
-
-Si quieres, puedo generar también:
-
-- **Una versión alternativa más minimalista**  
-- **Una portada con estilo corporativo oscuro**  
-- **Una portada con iconografía y emojis más visuales**  
-- **Una portada con secciones plegables**
-
-Opciones:
-
-- **[Portada minimalista](ca://s?q=Spock_portada_minimalista)**  
-- **[Portada estilo corporativo oscuro](ca://s?q=Spock_portada_oscura)**  
-- **[Portada con iconografía visual](ca://s?q=Spock_portada_iconografica)**  
 
 🖖
