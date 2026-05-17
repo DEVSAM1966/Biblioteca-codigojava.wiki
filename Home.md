@@ -1,8 +1,9 @@
 # 📚 Biblioteca Virtual — Documentación Oficial
-### CODE-CAFE Development Team  
+### CODIGO-JAVA Development Team  
 **Arquitectura • Diseño • Requerimientos • Seguridad • Despliegue**
 
 ---
+
 ```bash
 ██████╗ ██╗██████╗ ██╗     ██╗████████╗███████╗██████╗  █████╗
 ██╔══██╗██║██╔══██╗██║     ██║╚══██╔══╝██╔════╝██╔══██╗██╔══██╗
