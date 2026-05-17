@@ -97,11 +97,14 @@ Incluye especificaciones de hardware, software, dependencias y configuraciones n
   - `sql_mode` compatible con JPA
 
 ### 2.2.3. Frontend
-- Node.js 18+
 - React 18+
 - React Router
 - Axios o Fetch API
 - Vite o Create React App
+
+-Librerias UI usadas:
+  - TailwindCSS
+
 - Librerías UI opcionales:
   - Material UI
   - Bootstrap
