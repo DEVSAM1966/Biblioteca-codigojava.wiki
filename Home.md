@@ -31,36 +31,23 @@ El objetivo de esta wiki es servir como:
 
 # 🟩 Índice General
 
-### **1. Introducción y Requerimientos**
-- [Análisis de Requerimientos](ca://s?q=Abrir_Analisis_de_Requerimientos)
-- [Casos de Uso](ca://s?q=Abrir_Casos_de_Uso)
-- [Reglas de Negocio](ca://s?q=Abrir_Reglas_de_Negocio)
-- [Modelos de Comportamiento](ca://s?q=Abrir_Modelos_de_Comportamiento)
+### **I ‐ Análisis de Requerimientos — Biblioteca Virtual**  
+- [Abrir sección](ca://s?q=Abrir_Analisis_de_Requerimientos)
 
-### **2. Arquitectura y Diseño del Sistema**
-- [Arquitectura Lógica](ca://s?q=Abrir_Arquitectura_Logica)
-- [Arquitectura Física](ca://s?q=Abrir_Arquitectura_Fisica)
-- [Modelo de Datos (ERD)](ca://s?q=Abrir_Modelo_de_Datos)
-- [Modelo de Clases](ca://s?q=Abrir_Modelo_de_Clases)
-- [Componentes y Paquetes](ca://s?q=Abrir_Componentes_y_Paquetes)
-- [Diagramas de Secuencia y Actividad](ca://s?q=Abrir_Diagramas_Dinamicos)
+### **II ‐ Arquitectura y Diseño de la Base de Datos – biblio_codigojava**  
+- [Abrir sección](ca://s?q=Abrir_Arquitectura_y_Diseno_BD)
 
-### **3. API y Seguridad**
-- [Especificación de Endpoints](ca://s?q=Abrir_Endpoints_API)
-- [Modelo de Excepciones](ca://s?q=Abrir_Modelo_de_Excepciones)
-- [Reglas de Seguridad](ca://s?q=Abrir_Reglas_de_Seguridad)
+### **III ‐ Arquitectura y Diseño del Sistema ‐ Biblioteca Virtual**  
+- [Abrir sección](ca://s?q=Abrir_Arquitectura_y_Diseno_Sistema)
 
-### **4. Operación y Mantenimiento**
-- [Despliegue y CI/CD](ca://s?q=Abrir_Despliegue_CICD)
-- [Backups y Recuperación](ca://s?q=Abrir_Backup_y_Recuperacion)
-- [Logs y Auditoría](ca://s?q=Abrir_Logs_y_Auditoria)
-- [Testing](ca://s?q=Abrir_Testing)
-- [Monitorización](ca://s?q=Abrir_Monitorizacion)
+### **IV ‐ Fichero de configuración pom.xml**  
+- [Abrir sección](ca://s?q=Abrir_pom_xml)
 
-### **5. Documentos Finales**
-- [Riesgos y Mitigaciones](ca://s?q=Abrir_Riesgos_y_Mitigaciones)
-- [Glosario Técnico](ca://s?q=Abrir_Glosario_Tecnico)
-- [Anexos](ca://s?q=Abrir_Anexos)
+### **V ‐ Endpoint y juegos de datos**  
+- [Abrir sección](ca://s?q=Abrir_Endpoints_y_Juegos_de_Datos)
+
+### **VI ‐ Reglas del equipo de desarrollo**  
+- [Abrir sección](ca://s?q=Abrir_Reglas_Equipo_Desarrollo)
 
 ---
 
@@ -85,11 +72,13 @@ El sistema está diseñado para ser:
 
 # 🟩 **Equipo**
 
-**CODE-CAFE Development Team**  
-Responsable técnico: **Sebastián**  
-Colaboradores: Eze, Mabel  
+**CODIGO-JAVA Development Team**  
+
+- Responsable técnico: **Sebastián**  
+   -Colaboradores: Eze, Mabel  
+
 Documentación: Wiki oficial del proyecto  
 
 ---
 
-🖖
+🖖 Larga vida y prosperidad en el desarrollo del proyecto. (Actualizado el 17/05/2026)
