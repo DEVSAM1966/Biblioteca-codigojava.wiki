@@ -75,7 +75,7 @@ El sistema está diseñado para ser:
 **CODIGO-JAVA Development Team**  
 
 - Responsable técnico: **Sebastián**  
-   -Colaboradores: Eze, Mabel  
+- Colaboradores: **Eze**, **Mabel**  
 
 Documentación: Wiki oficial del proyecto  
 
