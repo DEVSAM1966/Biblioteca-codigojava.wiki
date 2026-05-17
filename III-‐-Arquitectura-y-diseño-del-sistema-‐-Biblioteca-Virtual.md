@@ -2515,7 +2515,7 @@ systemctl restart biblioteca.service
 
 ---
 
-## 30.8. Pruebas de Recuperación
+## 21.8. Pruebas de Recuperación
 
 Se recomienda realizar pruebas de restauración:
 
