@@ -1531,7 +1531,7 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 ## 17.1. CU-01: Iniciar Sesión
 
-**Actor:** Usuario registrado  
+**Actor:** Usuario registrado 
 **Precondiciones:**  
 - El usuario debe existir en el sistema.  
 - Debe tener una contraseña válida.  
@@ -1555,7 +1555,7 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 **Actor:** Administrador  
 **Precondiciones:**  
-- El email y DNI no deben existir previamente.  
+- El email, teléfono y DNI no deben existir previamente.  
 
 **Flujo principal:**  
 1. El administrador introduce los datos del nuevo usuario.  
@@ -1566,6 +1566,8 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 **Flujos alternativos:**  
 - A1: Email duplicado → Error.  
 - A2: DNI duplicado → Error.  
+- A3: Phone duplicado → Error. 
+- A4: Password que no cumple los requesitos → Error.  
 
 **Postcondiciones:**  
 - El usuario queda registrado y puede iniciar sesión.
@@ -1574,8 +1576,10 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 ## 17.3. CU-03: Consultar Catálogo de Libros
 
-**Actor:** Usuario  
-**Precondiciones:** Ninguna.  
+**Actor:** Usuario, Soporte, Administrador  
+**Precondiciones:** 
+- El token JWT debe ser válido.  
+- El usuario debe tener rol USER, ADMIN, SUPPORT.
 
 **Flujo principal:**  
 1. El usuario accede al catálogo.  
@@ -1589,8 +1593,10 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 ## 17.4. CU-04: Solicitar Préstamo
 
-**Actor:** Usuario  
+**Actor:** Usuario, Soporte, Administrador  
 **Precondiciones:**  
+- El token JWT debe ser válido.  
+- El usuario debe tener rol USER, ADMIN, SUPPORT.
 - El libro debe estar disponible.  
 - El usuario no debe tener un préstamo activo del mismo libro.  
 
@@ -1598,8 +1604,8 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 1. El usuario selecciona un libro.  
 2. El sistema verifica disponibilidad.  
 3. El usuario confirma la solicitud.  
-4. El sistema crea el préstamo en estado *Solicitado*.  
-5. El administrador o el sistema lo activa.
+4. El sistema crea el préstamo.
+5. La aplicación permite la lectura del libro.
 
 **Flujos alternativos:**  
 - A1: Libro no disponible → Error.  
@@ -1616,6 +1622,7 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 **Precondiciones:**  
 - Debe existir un préstamo activo del libro.  
 - El token JWT debe ser válido.  
+- El usuario debe tener rol USER, ADMIN, SUPPORT.  
 
 **Flujo principal:**  
 1. El usuario accede al lector digital.  
@@ -1624,24 +1631,21 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 4. El usuario lee el libro.  
 
 **Flujos alternativos:**  
-- A1: Préstamo expirado → Acceso denegado.  
+- A1: Préstamo expirado → No aparece en la lista de libros préstados.  
 - A2: Token inválido → Requiere iniciar sesión.  
-
-**Postcondiciones:**  
-- Se registra el progreso de lectura.
 
 ---
 
 ## 17.6. CU-06: Registrar Devolución
 
-**Actor:** Usuario o Administrador  
+**Actor:** Usuario o Administrador / Soporte.  
 **Precondiciones:**  
-- Debe existir un préstamo activo.  
+- Debe existir un préstamo activo.
+- El usuario debe tener rol USER, ADMIN, SUPPORT.  
 
 **Flujo principal:**  
-1. El usuario o admin marca el préstamo como devuelto.  
-2. El sistema cambia el estado a *Devuelto*.  
-3. El libro vuelve a estado *Disponible*.  
+1. El usuario o admin / support actualiza a la fecha actual el campo de return_date (campo de la BD).  
+2. El sistema considera libro *Devuelto* al cumplir la condición **return_date <= fecha actual del sistema**.  
 
 **Postcondiciones:**  
 - El préstamo queda cerrado.  
@@ -1650,12 +1654,13 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 ## 17.7. CU-07: Gestionar Libros (CRUD)
 
-**Actor:** Administrador  
+**Actor:** Administrador, Soporte.  
 **Precondiciones:**  
-- El usuario debe tener rol ADMIN.  
+- El token JWT debe ser válido.
+- El usuario debe tener rol ADMIN o SUPPORT.  
 
 **Flujo principal:**  
-1. El administrador crea, edita o elimina un libro.  
+1. El administrador / soporte crea, edita o elimina un libro (solo administrador).  
 2. El sistema valida los datos.  
 3. El sistema actualiza la base de datos.  
 
@@ -1669,13 +1674,14 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 ## 17.8. CU-08: Gestionar Usuarios (CRUD)
 
-**Actor:** Administrador  
-**Precondiciones:**  
-- El usuario debe tener rol ADMIN.  
+**Actor:** Administrador, Soporte  
+**Precondiciones:** 
+- El token JWT debe ser válido. 
+- El usuario debe tener rol ADMIN o SUPPORT.  
 
 **Flujo principal:**  
-1. El administrador accede a la gestión de usuarios.  
-2. Puede crear, editar o eliminar usuarios.  
+1. El administrador / soporte accede a la gestión de usuarios.  
+2. Puede crear, editar, eliminar logicamente usuarios y eliminar físicamente de la BD usuarios (solo adminstrador).  
 3. El sistema valida los datos.  
 
 **Flujos alternativos:**  
@@ -1688,14 +1694,151 @@ A continuación se presentan los casos de uso más relevantes del sistema de Bib
 
 ## 17.9. CU-09: Gestionar Préstamos
 
-**Actor:** Administrador  
-**Precondiciones:** Ninguna.  
+**Actor:** Administrador, Soporte  
+**Precondiciones:**
+- El token JWT debe ser válido. 
+- El usuario debe tener rol ADMIN o SUPPORT.
 
 **Flujo principal:**  
-1. El administrador accede al panel de préstamos.  
-2. Puede activar, cerrar o revisar préstamos.  
-3. El sistema actualiza estados y disponibilidad.  
+1. El administrador / soporte accede al panel de préstamos.  
+2. Puede crear, modificar, revisar y cerrar préstamos (poner la fecha actual del sistema al campo return_date).  
+3. El sistema actualiza estados y disponibilidad. 
+4. Administrador es el rol con poder para borrar físicamente un registro de préstamo a nivel de BD. 
 
 **Postcondiciones:**  
 - El estado del préstamo se actualiza correctamente.
 
+---
+
+## 17.10. CU-10: Gestionar Autores, editores y categorias.
+
+**Actor:** Administrador, Soporte  
+**Precondiciones:**
+- El token JWT debe ser válido. 
+- El usuario debe tener rol ADMIN o SUPPORT.  
+
+**Flujo principal:**  
+1. El administrador / soporte accede al panel de autores, categorias y editores.  
+2. Puede visualizar, modificar, crear autores, categorias y editores.  
+3. El sistema actualiza la información a nivel de BD.
+4. Administrador es el rol con poder para borrar físicamente un registro de autor, categoria y editor a nivel de BD. 
+
+**Postcondiciones:**  
+- La información sobre autores, editores y categorias se mantiene consistente a la lógica del negocio.
+
+
+# 18. Especificación de Endpoints (API REST)
+
+Esta sección describe todos los endpoints expuestos por el backend de la Biblioteca Virtual.  
+Incluye rutas, métodos HTTP, parámetros, cuerpos de petición, respuestas y códigos de estado.
+
+La API sigue los principios de **REST**, utiliza **JSON** como formato de intercambio y requiere autenticación mediante **JWT** para la mayoría de operaciones.
+
+---
+
+# 18.1. Autenticación
+
+## POST /auth/login
+**Descripción:** Inicia sesión y devuelve un token JWT.  
+**Auth:** No requiere.  
+
+**Body:**
+```json
+{
+  "email": "usuario@correo.com",
+  "password": "123456"
+}
+```
+
+**Respuesta 200: **
+```json
+{
+  "token": "jwt-token-aqui",
+  "rol": "USER"
+}
+```
+
+**Errores: **
+
+- 401 → Credenciales inválidas
+
+---
+
+## 18.2. Usuarios
+
+### GET /users
+
+**Descripción:** Lista todos los usuarios.
+**Auth:** ADMIN, SUPPORT
+
+**Respuesta 200:** Lista de usuarios.
+
+### GET /users/{id}
+
+**Descripción:** Obtiene un usuario por ID.
+**Auth:** ADMIN, SUPPORT
+
+### POST /users
+
+**Descripción:** Crea un nuevo usuario.
+**Auth:** ADMIN, SUPPORT
+
+**Body:**
+```json
+{
+  "fullname": "Filemón Pí",
+  "dni": "43598987Z",
+	"address": "Calle Rue, 13; 2º - 1ª",
+	"city": "Madrid", 
+	"province": "Madrid", 
+	"postalCode": "28078", 
+	"country": "España", 
+	"phone": "+34630666762",
+	"email": "filemon@latia.com",
+	"password": "FilemonPi-1957" 
+}
+```
+
+**Errores:**
+
+- 400 → Email o DNI duplicado
+
+### PUT /users/{id}
+
+**Descripción:** Actualiza un usuario.
+**Auth:** ADMIN, SUPPORT
+
+### DELETE /users/{id}
+
+**Descripción:** Elimina un usuario.
+**Auth:** ADMIN
+**Restricción:** No puede eliminarse si tiene préstamos activos.
+
+## 18.3. Libros
+### GET /books
+
+**Descripción:** Lista todos los libros.
+**Auth:** USER, SUPPORT, ADMIN
+
+Query params opcionales:
+
+- titulo
+
+- autor
+
+- categoria
+
+- editorial
+
+### GET /books/{id}
+
+**Descripción:** Obtiene un libro por ID.
+**Auth:** USER, SUPPORT, ADMIN
+
+### POST /books
+
+**Descripción:** Crea un libro.
+**Auth:** ADMIN, SUPPORT
+
+**Body (ejemplo):**
+```json
