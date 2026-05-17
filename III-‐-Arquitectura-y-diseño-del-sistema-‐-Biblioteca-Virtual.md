@@ -1773,10 +1773,14 @@ La API sigue los principios de **REST**, utiliza **JSON** como formato de interc
 
 **Respuesta 200:** Lista de usuarios.
 
+---
+
 ### GET /users/{id}
 
 **Descripción:** Obtiene un usuario por ID.
 **Auth:** ADMIN, SUPPORT
+
+---
 
 ### POST /users
 
@@ -1801,12 +1805,16 @@ La API sigue los principios de **REST**, utiliza **JSON** como formato de interc
 
 **Errores:**
 
-- 400 → Email o DNI duplicado
+- 400 → Email, Phone o DNI duplicado
+
+---
 
 ### PUT /users/{id}
 
 **Descripción:** Actualiza un usuario.
 **Auth:** ADMIN, SUPPORT
+
+---
 
 ### DELETE /users/{id}
 
@@ -1830,10 +1838,14 @@ Query params opcionales:
 
 - editorial
 
+---
+
 ### GET /books/{id}
 
 **Descripción:** Obtiene un libro por ID.
 **Auth:** USER, SUPPORT, ADMIN
+
+---
 
 ### POST /books
 
@@ -1842,3 +1854,994 @@ Query params opcionales:
 
 **Body (ejemplo):**
 ```json
+{
+  "isbn": "9781234567895",
+  "title": "Dune",
+  "pages": 489,
+  "summary": "La lucha entre dos familias feudales galacticas, la casa Atreides y la casa Harkonnen por el dominio y control del planeta Arrakis y la producción del melange.",
+  "editionDate": "1966-05-01",
+  "language": "español",
+  "authors": "Traduccida por: Javier Pedrolo",
+  "authorId": 3,
+  "publisherId": 5,
+  "categoryId": 11
+}
+```
+
+---
+
+### PUT /books/{id}
+
+**Descripción:** Actualiza un libro.
+**Auth:** ADMIN, SUPPORT
+
+---
+
+### DELETE /books/{id}
+
+**Descripción:** Elimina un libro.
+**Auth:** ADMIN
+Restricción: No puede eliminarse si tiene préstamos activos.
+
+---
+
+## 18.4. Préstamos
+
+### GET /loans
+
+**Descripción:** Lista todos los préstamos.
+**Auth:** ADMIN / SUPPORT
+
+---
+
+### GET /loans/user/{idUsuario}
+
+**Descripción:** Lista los préstamos de un usuario.
+**Auth:** USER (solo los suyos), SUPPORT, ADMIN
+
+---
+
+### POST /loans
+
+**Descripción:** Solicita un préstamo.
+**Auth:** USER, SUPPORT, ADMIN
+
+**Body: **
+```json
+{
+  "loanDate": "2026-03-10",
+  "returnDate": "2026-03-17",
+  "userId": 9,
+  "isbn": "9781234567895"
+}
+```
+
+**Errores: **
+
+- 400 → Libro no disponible
+
+- 400 → Usuario ya tiene préstamo activo
+
+---
+
+### PUT /loans/{id}/activate
+
+**Descripción:** Activa un préstamo.
+**Auth:** ADMIN / SUPPORT
+
+---
+
+### PUT /loans/{id}/return
+
+**Descripción:** Actualizar la fecha devolución de un préstamo.
+**Auth:** USER / ADMIN
+
+---
+
+## 18.5. Autores, Categorías y Editoriales
+
+### GET /authors
+
+**Descripción:** Listado de todos los  autores.
+**Auth:** ADMIN, SUPPORT
+
+---
+
+### POST /authors
+
+**Descripción:** Crear un autor.
+**Auth:** ADMIN, SUPPORT
+
+**Body: **
+```json
+{
+  "nameAuthor": "Isabel Allende"
+}
+```
+
+---
+
+### PUT /authors/{id}
+
+**Descripción:** Actualizar los datos de un autor.
+**Auth:** ADMIN, SUPPORT
+
+---
+
+### DELETE /authors/{id}
+
+**Descripción:** Borrado del autor.
+**Auth:** ADMIN
+
+---
+
+### GET /categories
+
+**Descripción:** Listado de todas las categorias.
+**Auth:** ADMIN, SUPPORT
+
+---
+
+### POST /categories
+
+**Descripción:** Crear una categoria.
+**Auth:** ADMIN, SUPPORT
+
+**Body: **
+```json
+{
+  "nameCategory": "Fantasía",
+  "subtopicCategory": "Épica"
+}
+```
+
+---
+
+### PUT /categories/{id}
+
+**Descripción:** Modificar algun dato de una categoria.
+**Auth:** ADMIN, SUPPORT
+
+---
+
+### DELETE /categories/{id}
+
+**Descripción:** Borrar una categoria.
+Auth: ADMIN
+
+---
+
+### GET /publishers
+
+**Descripción:** Listado de todas los editores.
+**Auth:** ADMIN, SUPPORT
+
+---
+
+### POST /publishers
+
+**Descripción:** Crear un editor.
+**Auth:** ADMIN, SUPPORT
+
+**Body: **
+```json
+{
+  "publisherId": 6,
+  "namePublisher": "HarperCollins",
+  "address": "Calle Nueva 10",
+  "city": "Madrid",
+  "province": "Madrid",
+  "postalCode": "28001",
+  "country": "España",
+  "phone": "+34-910000006",
+  "notes": "Editorial internacional"
+}
+```
+
+---
+
+### PUT /publishers/{id}
+
+**Descripción:** Modificar algun dato de un editor.
+**Auth:** ADMIN, SUPPORT
+
+---
+### DELETE /publishers/{id}
+
+**Descripción:** Borrar un editor
+Auth: ADMIN
+
+---
+
+## 18.6. Códigos de Estado Comunes
+
+- 200 OK → Operación correcta
+
+- 201 Created → Recurso creado
+
+- 400 Bad Request → Datos inválidos
+
+- 401 Unauthorized → Token inválido o ausente
+
+- 403 Forbidden → Rol insuficiente
+
+- 404 Not Found → Recurso no encontrado
+
+- 409 Conflict → Duplicados o restricciones
+
+- 500 Internal Server Error → Error inesperado
+
+
+# 19. Modelo de Excepciones y Errores
+
+El modelo de excepciones define cómo el sistema gestiona errores, fallos de validación, problemas de seguridad y situaciones inesperadas.  
+Su objetivo es garantizar que:
+
+- Los errores se comuniquen de forma clara al frontend.  
+- No se exponga información interna del servidor.  
+- Todas las respuestas sigan un formato uniforme.  
+- Los logs registren suficiente información para auditoría y depuración.  
+
+---
+
+## 19.1. Formato Estándar de Error
+
+Todas las respuestas de error siguen un formato JSON común:
+
+```json
+{
+  "timestamp": "2026-05-17T18:30:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "El email ya está registrado",
+  "path": "/users"
+}
+```
+
+**Campos:**
+
+- timestamp → Fecha y hora del error
+
+- status → Código HTTP
+
+- error → Descripción estándar
+
+- message → Mensaje legible para el usuario
+
+- path → Endpoint donde ocurrió
+
+---
+
+## 19.2. Excepciones Funcionales (Reglas de Negocio)
+
+Estas excepciones se lanzan cuando se incumple una regla del dominio:
+
+- BdConflictException
+
+- BdInternalExcepcion
+
+- BdNotFoundException
+
+- BdNotSavedException
+
+- DhValidationException
+
+- DischargeDateException
+
+---
+
+## 19.3. Excepciones de Validación
+
+Generadas por Spring Validation:
+
+- Campos vacíos
+
+- Formatos incorrectos (email, ISBN, DNI)
+
+- Longitudes inválidas
+
+- Datos inconsistentes
+
+**Código de respuesta:**
+
+- 400 Bad Request
+
+El backend devuelve una lista de errores cuando hay múltiples fallos:
+```json
+{
+  "status": 400,
+  "errors": [
+    "El email es obligatorio",
+    "El DNI no tiene un formato válido"
+  ]
+}
+```
+
+---
+
+## 19.4. Excepciones de Seguridad
+
+Incluyen:
+
+- TokenInvalidoException
+
+- TokenExpiradoException
+
+- AccesoDenegadoException
+
+- RolInsuficienteException
+
+**Código de respuesta:**
+
+- 401 Unauthorized
+
+- 403 Forbidden
+
+El sistema nunca expone detalles internos del token.
+
+---
+
+## 19.5. Excepciones de Acceso a Archivos
+
+- Archivo no encontrado
+
+- Ruta inválida
+
+- Tipo MIME no permitido
+
+- Acceso sin préstamo activo
+
+**Código de respuesta:**
+
+- 404 Not Found
+
+- 403 Forbidden
+
+---
+
+## 19.6. Excepciones de Base de Datos
+
+- Violación de clave única
+
+- Violación de clave foránea
+
+- Errores de conexión
+
+- Timeouts
+
+**Código de respuesta:**
+
+- 409 Conflict
+
+- 500 Internal Server Error
+
+Estas excepciones se registran en logs internos, pero el cliente recibe un mensaje genérico.
+
+---
+
+## 26.7. Excepciones Internas del Servidor
+
+Errores inesperados:
+
+- NullPointerException
+
+- IllegalStateException
+
+- Fallos no controlados
+
+**Código de respuesta:**
+
+- 500 Internal Server Error
+
+**Regla:**
+
+    Nunca se envía al cliente la traza completa del error.
+
+---
+
+## 19.8. Manejo Centralizado de Excepciones
+
+El backend utiliza un ``@ControllerAdvice`` que:
+
+- Intercepta todas las excepciones
+
+- Las transforma en respuestas JSON uniformes
+
+- Registra el error en logs
+
+- Evita duplicación de lógica en controladores
+
+---
+
+## 19.9. Registro de Errores (Logging)
+
+Cada error genera un log con:
+
+- Tipo de excepción
+
+- Mensaje interno
+
+- Usuario autenticado (si aplica)
+
+- Endpoint
+
+- Fecha y hora
+
+- Stacktrace (solo en servidor)
+
+Los logs se utilizan para auditoría y depuración.
+
+
+# 20. Estrategia de Despliegue y CI/CD
+
+La estrategia de despliegue define cómo se publica, actualiza y mantiene el sistema de Biblioteca Virtual en un entorno productivo.  
+Incluye la arquitectura de despliegue, los pasos de publicación, la automatización mediante CI/CD y las buenas prácticas operativas.
+
+---
+
+## 20.1. Arquitectura de Despliegue
+
+El sistema se despliega en un entorno basado en:
+
+- **Servidor VPS** (Linux)  
+- **Nginx** como servidor web y reverse proxy  
+- **Spring Boot** ejecutado como servicio del sistema  
+- **React** compilado y servido como contenido estático  
+- **MySQL** como base de datos  
+- **Certificados SSL** (Let’s Encrypt)
+
+---
+
+## 20.2. Flujo General de Despliegue
+
+1. El desarrollador sube cambios al repositorio (branch `main` o `release`).  
+2. El pipeline ejecuta:
+   - Tests  
+   - Build del backend  
+   - Build del frontend  
+3. El servidor recibe los artefactos generados.  
+4. Se actualizan:
+   - Servicio Spring Boot  
+   - Archivos estáticos del frontend  
+5. Nginx recarga configuración si es necesario.  
+6. El sistema queda operativo sin downtime.
+
+---
+
+## 20.3. Despliegue del Backend (Spring Boot)
+
+- El backend se empaqueta como `.jar`.  
+- Se ejecuta como servicio del sistema (`systemd`).  
+- Logs gestionados por `journalctl`.  
+- Variables sensibles en `.env` o variables de entorno:
+  - JWT_SECRET  
+  - DB_USER  
+  - DB_PASSWORD  
+
+**Comando de despliegue típico (Unix / Linux):**
+
+```bash
+systemctl stop biblioteca.service
+cp backend.jar /opt/biblioteca/
+systemctl start biblioteca.service
+```
+
+---
+
+## 20.4. Despliegue del Frontend (React)
+
+- Se ejecuta `npm run build`.  
+- El resultado se copia a `/var/www/biblioteca/`.  
+- Nginx sirve los archivos estáticos.  
+- Se configuran rutas SPA con `try_files`.
+
+---
+
+## 20.5. Configuración de Nginx
+
+- Reverse proxy hacia Spring Boot en `localhost:8080`.  
+- Certificados SSL automáticos con Let’s Encrypt.  
+- Redirección HTTP → HTTPS.  
+- Cache de contenido estático del frontend.
+
+---
+
+## 20.6. Estrategia de CI/CD
+
+El pipeline incluye:
+
+### **Integración Continua (CI)**  
+- Ejecución de tests del backend  
+- Linter y build del frontend  
+- Análisis estático opcional (SonarQube)
+
+### **Despliegue Continuo (CD)**  
+- Copia automática del `.jar` al servidor  
+- Reinicio controlado del servicio  
+- Publicación del frontend  
+- Notificación de despliegue exitoso
+
+---
+
+## 20.7. Estrategia de Versionado
+
+- Versionado semántico: `MAJOR.MINOR.PATCH`  
+- Tags en Git para cada release  
+- Branches:
+  - `main` → Producción  
+  - `develop` → Integración  
+  - `feature/*` → Nuevas funcionalidades  
+
+---
+
+## 20.8. Estrategia de Rollback
+
+En caso de fallo:
+
+1. Se restaura el `.jar` anterior.  
+2. Se restaura la carpeta del frontend anterior.  
+3. Se reinicia el servicio.  
+4. Se revisan logs para diagnóstico.
+
+---
+
+## 20.9. Buenas Prácticas de Despliegue
+
+- No desplegar directamente en horas de uso intensivo.  
+- Mantener backups antes de cada release.  
+- Registrar cada despliegue en logs de auditoría.  
+- Automatizar todo lo posible para evitar errores humanos.
+
+
+# 21. Estrategia de Backup y Recuperación
+
+La estrategia de backup y recuperación garantiza que el sistema de Biblioteca Virtual pueda restaurarse ante fallos, pérdidas de datos, errores humanos o incidentes de seguridad.  
+Incluye copias de seguridad de la base de datos, archivos digitales, configuraciones y mecanismos de restauración.
+
+---
+
+## 21.1. Objetivos del Backup
+
+- Proteger la información crítica del sistema.  
+- Permitir restauraciones rápidas y fiables.  
+- Minimizar la pérdida de datos (RPO).  
+- Reducir el tiempo de inactividad (RTO).  
+- Cumplir buenas prácticas operativas y auditorías.
+
+---
+
+## 21.2. Elementos que deben respaldarse
+
+1. **Base de datos MySQL**  
+   - Usuarios  
+   - Libros  
+   - Préstamos  
+   - Progreso de lectura  
+   - Relaciones (autores, categorías, editoriales)
+
+2. **Archivos digitales (PDFs)**  
+   - Carpeta protegida del servidor  
+   - Rutas internas no públicas
+
+3. **Configuraciones del sistema**  
+   - Archivos `.env`  
+   - Configuración de Nginx  
+   - Servicio systemd del backend  
+   - Certificados SSL
+
+4. **Frontend compilado**  
+   - Carpeta `/var/www/biblioteca/`
+
+---
+
+## 21.3. Frecuencia de Backups
+
+- **Base de datos:**  
+  - Backup completo diario  
+  - Backup incremental cada 6 horas (opcional)
+
+- **Archivos digitales:**  
+  - Backup semanal  
+  - Backup inmediato cuando se suben nuevos archivos
+
+- **Configuraciones:**  
+  - Backup tras cada despliegue  
+  - Backup mensual programado
+
+---
+
+## 21.4. Estrategia de Almacenamiento
+
+Los backups se almacenan en:
+
+- **Servidor local (VPS)** → Copia rápida  
+- **Almacenamiento externo** (Google Drive, S3, o servidor remoto)  
+- **Retención recomendada:**  
+  - 30 días para backups diarios  
+  - 6 meses para backups semanales  
+  - 1 año para backups mensuales
+
+---
+
+## 21.5. Procedimiento de Backup de Base de Datos
+
+Ejemplo de comando:
+
+```bash
+mysqldump -u usuario -p biblioteca > backup_$(date +%F).sql
+```
+
+Automatizado mediante `cron`:
+
+```bash
+0 3 * * * /scripts/backup_db.sh
+```
+
+---
+
+## 21.6. Procedimiento de Backup de Archivos Digitales
+
+```bash
+rsync -av /opt/uploads/file/ /backups/pdf/
+rsync -av /opt/uploads/cover/ /backups/cover/
+```
+
+---
+
+## 21.7. Estrategia de Recuperación (Restore)
+
+### Restaurar base de datos:
+
+```bash
+mysql -u usuario -p biblioteca < backup.sql
+```
+
+### Restaurar archivos digitales:
+
+```bash
+rsync -av /backups/pdf/ /opt/uploads/file/
+rsync -av /backups/cover/ /opt/uploads/cover/
+```
+
+### Restaurar configuración:
+
+- Copiar archivos de configuración  
+- Reiniciar servicios:
+
+```bash
+systemctl restart nginx
+systemctl restart biblioteca.service
+```
+
+---
+
+## 30.8. Pruebas de Recuperación
+
+Se recomienda realizar pruebas de restauración:
+
+- Cada 3 meses  
+- Tras cambios importantes en la arquitectura  
+- Antes de auditorías  
+
+---
+
+## 21.9. Buenas Prácticas
+
+- No almacenar backups en el mismo servidor sin copia externa.  
+- Cifrar backups sensibles.  
+- Registrar cada backup en logs de auditoría.  
+- Verificar integridad de los archivos periódicamente.  
+
+
+# 22. Riesgos y Mitigaciones
+
+Esta sección identifica los principales riesgos asociados al desarrollo, despliegue y operación del sistema de Biblioteca Virtual, así como las estrategias de mitigación propuestas para reducir su impacto.  
+Los riesgos se clasifican en: técnicos, operativos, de seguridad, de datos y de mantenimiento.
+
+---
+
+## 22.1. Riesgos Técnicos
+
+### **Riesgo:** Fallos en el servidor o interrupciones del servicio  
+**Impacto:** Alto  
+**Mitigación:**  
+- Monitoreo del servidor  
+- Reinicios controlados  
+- Backups frecuentes  
+- Uso de logs para diagnóstico
+
+---
+
+### **Riesgo:** Errores en el backend (Spring Boot)  
+**Impacto:** Medio  
+**Mitigación:**  
+- Tests automatizados  
+- Manejo centralizado de excepciones  
+- Revisión de logs tras cada despliegue
+
+---
+
+### **Riesgo:** Incompatibilidades entre versiones de dependencias  
+**Impacto:** Medio  
+**Mitigación:**  
+- Control de versiones  
+- Actualizaciones periódicas  
+- Pruebas en entorno de staging
+
+---
+
+## 22.2. Riesgos de Seguridad
+
+### **Riesgo:** Acceso no autorizado por token comprometido  
+**Impacto:** Alto  
+**Mitigación:**  
+- Expiración corta del JWT  
+- Rotación de claves  
+- HTTPS obligatorio  
+- Logs de intentos fallidos
+
+---
+
+### **Riesgo:** Escalada de privilegios  
+**Impacto:** Alto  
+**Mitigación:**  
+- Validación estricta de roles  
+- Reglas de negocio que impiden auto-modificación  
+- Auditoría de acciones críticas
+
+---
+
+### **Riesgo:** Exposición de archivos digitales  
+**Impacto:** Alto  
+**Mitigación:**  
+- No exponer rutas directas  
+- Validación de préstamo activo  
+- Almacenamiento en carpeta protegida
+
+---
+
+## 22.3. Riesgos de Datos
+
+### **Riesgo:** Pérdida de información por fallo en la base de datos  
+**Impacto:** Muy alto  
+**Mitigación:**  
+- Backups diarios  
+- Backups externos  
+- Pruebas de restauración trimestrales
+
+---
+
+### **Riesgo:** Datos inconsistentes por validaciones insuficientes  
+**Impacto:** Medio  
+**Mitigación:**  
+- Validación en frontend y backend  
+- Reglas de integridad en la base de datos  
+- Excepciones específicas para duplicados y restricciones
+
+---
+
+## 22.4. Riesgos Operativos
+
+### **Riesgo:** Despliegues fallidos  
+**Impacto:** Medio  
+**Mitigación:**  
+- CI/CD automatizado  
+- Rollback inmediato  
+- Versionado semántico
+
+---
+
+### **Riesgo:** Sobrecarga del servidor  
+**Impacto:** Medio  
+**Mitigación:**  
+- Optimización de consultas  
+- Cache de contenido estático  
+- Monitorización de recursos
+
+---
+
+## 22.5. Riesgos de Mantenimiento
+
+### **Riesgo:** Falta de documentación técnica  
+**Impacto:** Alto  
+**Mitigación:**  
+- Documentación completa (este documento)  
+- Comentarios en código  
+- Guías de onboarding
+
+---
+
+### **Riesgo:** Dependencia excesiva de un único desarrollador  
+**Impacto:** Alto  
+**Mitigación:**  
+- Repositorio organizado  
+- Documentación clara  
+- Procesos estandarizados  
+- Revisión de código por pares
+
+---
+
+## 22.6. Riesgos de Usuario
+
+### **Riesgo:** Errores de uso o malentendidos  
+**Impacto:** Bajo  
+**Mitigación:**  
+- Interfaz intuitiva  
+- Mensajes de error claros  
+- Validaciones en tiempo real
+
+---
+
+## 22.7. Matriz de Riesgos (Resumen)
+
+| Riesgo | Probabilidad | Impacto | Mitigación |
+|-------|--------------|---------|------------|
+| Fallo del servidor | Media | Alta | Backups + monitoreo |
+| Token comprometido | Baja | Alta | Expiración + HTTPS |
+| Pérdida de datos | Baja | Muy alta | Backups externos |
+| Despliegue fallido | Media | Media | CI/CD + rollback |
+| Escalada de privilegios | Baja | Alta | Validación estricta |
+| Inconsistencias de datos | Media | Media | Validaciones dobles |
+
+
+# 23. Glosario Técnico
+
+Este glosario reúne los términos técnicos, conceptos y siglas utilizados a lo largo del documento de Análisis, Arquitectura y Diseño del Sistema de la Biblioteca Virtual.  
+Su objetivo es facilitar la comprensión del contenido y asegurar un lenguaje común entre desarrolladores, analistas, administradores y auditores.
+
+---
+
+## API (Application Programming Interface)
+Conjunto de endpoints que permiten la comunicación entre el frontend y el backend mediante peticiones HTTP.
+
+---
+
+## Backend
+Parte del sistema que gestiona la lógica de negocio, la seguridad, la base de datos y los servicios internos.  
+En este proyecto está desarrollado con **Spring Boot**.
+
+---
+
+## Base de Datos Relacional
+Modelo de almacenamiento basado en tablas relacionadas mediante claves primarias y foráneas.  
+En este sistema se utiliza **MySQL**.
+
+---
+
+## BCrypt
+Algoritmo de hashing utilizado para cifrar contraseñas de forma segura.
+
+---
+
+## CI/CD (Continuous Integration / Continuous Deployment)
+Prácticas que automatizan la integración de código, ejecución de tests y despliegue del sistema.
+
+---
+
+## DTO (Data Transfer Object)
+Objeto utilizado para transferir datos entre capas del sistema sin exponer entidades internas.
+
+---
+
+## Entidad
+Representación de un objeto del dominio en la base de datos (Libro, Usuario, Préstamo, etc.).
+
+---
+
+## Endpoint
+Ruta expuesta por la API que permite realizar operaciones mediante HTTP (GET, POST, PUT, DELETE).
+
+---
+
+## Firewall
+Sistema que controla el tráfico de red permitiendo o bloqueando conexiones según reglas definidas.
+
+---
+
+## Frontend
+Interfaz de usuario del sistema, desarrollada en **React**, que interactúa con el backend mediante la API.
+
+---
+
+## HTTPS
+Protocolo seguro de comunicación que cifra los datos entre cliente y servidor.
+
+---
+
+## JWT (JSON Web Token)
+Token firmado digitalmente que permite autenticar y autorizar usuarios en el sistema.
+
+---
+
+## JPA (Java Persistence API)
+Especificación utilizada para mapear entidades Java con tablas de la base de datos.
+
+---
+
+## Lector Digital
+Módulo que permite visualizar archivos PDF asociados a libros prestados.
+
+---
+
+## Logs
+Registros de eventos del sistema utilizados para auditoría, diagnóstico y seguridad.
+
+---
+
+## MVC (Model-View-Controller)
+Patrón arquitectónico que separa la lógica del negocio, la presentación y el control del flujo.
+
+---
+
+## Nginx
+Servidor web y reverse proxy utilizado para servir el frontend y redirigir peticiones al backend.
+
+---
+
+## PDF
+Formato de archivo utilizado para los libros digitales del sistema.
+
+---
+
+## Pipeline
+Secuencia automatizada de pasos para construir, testear y desplegar el sistema.
+
+---
+
+## Préstamo
+Entidad que representa la relación temporal entre un usuario y un libro, con estados como Solicitado, Activo, Devuelto o Expirado.
+
+---
+
+## Reverse Proxy
+Componente que recibe peticiones del cliente y las redirige al backend, ocultando detalles internos.
+
+---
+
+## Rol
+Nivel de permisos asignado a un usuario (USER, SUPPORT, ADMIN).
+
+---
+
+## SPA (Single Page Application)
+Aplicación web que carga una sola página y actualiza su contenido dinámicamente sin recargar la página completa.
+
+---
+
+## Token
+Cadena generada por el backend que identifica y autoriza a un usuario autenticado.
+
+---
+
+## VPS (Virtual Private Server)
+Servidor virtual utilizado para alojar el sistema en producción.
+
+---
+
+## Validación
+Conjunto de reglas que verifican que los datos ingresados por el usuario cumplen los requisitos del sistema.
+
+
+# 34. Anexos
+
+Los anexos incluyen material complementario que amplía, respalda o detalla aspectos técnicos del sistema de Biblioteca Virtual.  
+No forman parte del cuerpo principal del documento, pero sirven como referencia para desarrolladores, auditores, administradores del sistema y futuros mantenedores.
+
+---
+
+## 34.1. Estructura del Proyecto Backend (Spring Boot)
+
+/src
+├── main
+│   ├── java/com/biblioteca
+│   │   ├── controllers
+│   │   ├── services
+│   │   ├── repositories
+│   │   ├── entities
+│   │   ├── dtos
+│   │   ├── security
+│   │   └── exceptions
+│   └── resources
+│       ├── application.properties
+│       └── static/
+└── test
