@@ -108,7 +108,6 @@ Incluye especificaciones de hardware, software, dependencias y configuraciones n
 - Librerías UI opcionales:
   - Material UI
   - Bootstrap
-  - TailwindCSS
 
 ---
 
