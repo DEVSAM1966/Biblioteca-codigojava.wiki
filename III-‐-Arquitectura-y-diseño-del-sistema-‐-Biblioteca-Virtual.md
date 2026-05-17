@@ -102,7 +102,7 @@ Incluye especificaciones de hardware, software, dependencias y configuraciones n
 - Axios o Fetch API
 - Vite o Create React App
 
--Librerias UI usadas:
+- Librerias UI usadas:
   - TailwindCSS
 
 - Librerías UI opcionales:
