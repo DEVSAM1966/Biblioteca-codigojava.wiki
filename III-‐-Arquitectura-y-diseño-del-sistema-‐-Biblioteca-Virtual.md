@@ -2830,7 +2830,7 @@ No forman parte del cuerpo principal del documento, pero sirven como referencia 
 ---
 
 ## 34.1. Estructura del Proyecto Backend (Spring Boot)
-
+```bash
 /src
 ├── main
 │   ├── java/com/biblioteca
@@ -2845,3 +2845,4 @@ No forman parte del cuerpo principal del documento, pero sirven como referencia 
 │       ├── application.properties
 │       └── static/
 └── test
+```
