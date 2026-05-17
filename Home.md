@@ -30,28 +30,37 @@ El objetivo de esta wiki es servir como:
 ---
 
 # 🟩 Índice General
-
-## I ‐ Análisis de Requerimientos — Biblioteca Virtual
+📘 **I ‐ Análisis de Requerimientos — Biblioteca Virtual**
 
     Abrir Análisis de Requerimientos
 
-## II ‐ Arquitectura y Diseño de la Base de Datos – biblio_codigojava
+---
+
+🧩 **II ‐ Arquitectura y Diseño de la Base de Datos — Biblio_CodigoJava**
 
     Abrir Arquitectura y Diseño de la Base de Datos
 
-## III ‐ Arquitectura y Diseño del Sistema ‐ Biblioteca Virtual
+---
+
+🧠 **III ‐ Arquitectura y Diseño del Sistema — Biblioteca Virtual**
 
     Abrir Arquitectura y Diseño del Sistema
 
-## IV ‐ Fichero de configuración pom.xml
+---
+
+⚙️ **IV ‐ Fichero de configuración pom.xml**
 
     Abrir pom.xml
 
-## V ‐ Endpoint y juegos de datos
+---
+
+🔗 **V ‐ Endpoint y juegos de datos**
 
     Abrir Endpoints y Juegos de Datos
 
-## VI ‐ Reglas del equipo de desarrollo
+---
+
+👥 **VI ‐ Reglas del equipo de desarrollo**
 
     Abrir Reglas del Equipo de Desarrollo
 
